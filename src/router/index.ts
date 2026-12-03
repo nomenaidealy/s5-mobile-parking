@@ -39,28 +39,6 @@ const routes: RouteRecordRaw[] = [
     meta: { role: "client" },
   },
 
-  // ===== ESPACE GESTIONNAIRE =====
-  {
-    path: "/gestionnaire",
-    component: () => import("@/views/gestionnaire/GestionnaireTabsPage.vue"),
-    meta: { role: "gestionnaire" },
-    children: [
-      { path: "", redirect: "/gestionnaire/vehicules" },
-      { path: "vehicules", component: () => import("@/views/gestionnaire/ActiveVehiclesPage.vue") },
-      { path: "scanner", component: () => import("@/views/gestionnaire/QrScannerPage.vue") },
-      { path: "clients", component: () => import("@/views/gestionnaire/ClientsListPage.vue") },
-    ],
-  },
-  {
-    path: "/gestionnaire/session/:id",
-    component: () => import("@/views/gestionnaire/SessionDetailPage.vue"),
-    meta: { role: "gestionnaire" },
-  },
-  {
-    path: "/gestionnaire/client/:uid",
-    component: () => import("@/views/gestionnaire/ClientKycDetailPage.vue"),
-    meta: { role: "gestionnaire" },
-  },
 
   // Toute URL inconnue => accueil
   { path: "/:pathMatch(.*)*", redirect: "/" },

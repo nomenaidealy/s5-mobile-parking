@@ -1,26 +1,3 @@
-<<<<<<< HEAD
-import type { Timestamp } from 'firebase/firestore';
-
-// nataoko aloha fa ampiasaiko
-export type UserRole = 'client' | 'gestionnaire';
-
-
-export type KycStatut = 'non_soumis' | 'en_attente' | 'valide' | 'refuse';
-
-
-export interface UserProfile {
-  uid: string;                        
-  role: UserRole;                       
-  nom_complet: string;                 
-  email: string;                       
-  telephone: string;                    
-  plaque_defaut: string;                
-  kyc_statut: KycStatut;               
-  kyc_document_base64: string | null;   
-  kyc_motif_refus: string | null;       
-  fcmToken: string | null;             
-  createdAt: Timestamp;              
-=======
 import { Timestamp } from 'firebase/firestore';
 
 export type UserRole = 'client' | 'gestionnaire';
@@ -50,6 +27,7 @@ export interface ParkingPlace {
   tarif_horaire: number;
   statut: PlaceStatut;
   reservation_active_id: string | null;
+  
 }
 
 export interface Reservation {
@@ -67,5 +45,6 @@ export interface Reservation {
   heure_sortie_reelle: Timestamp | null;
   montant_total: number;
   createdAt: Timestamp;
->>>>>>> 99eb603b4cfadea914f0ff764a59f966cb1a9f79
+  duree_prevue_heures: number;
+
 }

@@ -19,28 +19,28 @@ export async function inscrireUtilisateur(
   plaque_defaut: string,
   telephone: string = ""
 ): Promise<UserProfile> {
-  // 1. Créer le compte dans Firebase Auth
+ 
   const resultat = await createUserWithEmailAndPassword(auth, email, password);
   const user = resultat.user;
 
-  // 2. Enregistrer le nom dans le compte Auth (optionnel mais pratique)
+
   await updateProfile(user, { displayName: nom_complet });
 
-  // 3. Créer le profil Firestore
+
   const profil: UserProfile = {
     uid: user.uid,
-    role: "client",                  // une inscription crée toujours un client
+    role: "client",                
     nom_complet,
     email,
     telephone,
     plaque_defaut: plaque_defaut.trim().toUpperCase(),
-    kyc_statut: "non_soumis",        // pas encore de pièce d'identité envoyée
+    kyc_statut: "non_soumis",      
     kyc_document_base64: null,
     kyc_motif_refus: null,
     fcmToken: null,
     createdAt: Timestamp.now(),
   };
-  await setDoc(doc(db, "Users", user.uid), profil);
+  await setDoc(doc(db, "users", user.uid), profil);
   return profil;
 }
 

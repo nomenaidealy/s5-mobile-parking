@@ -147,7 +147,7 @@ async function soumettre() {
     if (mode.value === "connexion") {
       await connecterUtilisateur(email.value, motDePasse.value);
       // Le guard du routeur lira le rôle et enverra vers /client ou /gestionnaire
-      router.replace("/");
+      router.replace("/client");
     } else {
       // Ordre des paramètres = celui de authService
       await inscrireUtilisateur(
@@ -173,7 +173,7 @@ async function avecGoogle() {
   chargement.value = true;
   try {
     await loginGoogle();
-    router.replace("/");
+    router.replace("/client");
   } catch (e) {
     afficherErreur(e);
   } finally {
