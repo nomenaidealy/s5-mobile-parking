@@ -93,7 +93,7 @@ import {
 import { qrCodeOutline, cameraOutline, checkmarkDoneOutline, checkmarkCircleOutline, alertCircleOutline } from 'ionicons/icons';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
-import { validateEntryByQrToken } from '@/services/serviceGestionnaire';
+import { trouverReservationParQr, validerEntree } from '@/services/serviceGestionnaire';
 import type { Reservation } from '@/types/parking';
 
 const manualToken = ref('');
@@ -109,7 +109,18 @@ async function processToken(token: string) {
   errorMessage.value = null;
 
   try {
-    const res = await validateEntryByQrToken(token);
+    // 1. Retrouver la réservation (aucune écriture)
+    const reservation = await trouverReservationParQr(token);
+
+    // 2. Le gestionnaire compare la plaque attendue avec le véhicule devant lui
+    const plaqueConfirmee = await confirmerPlaque(reservation);
+    if (!plaqueConfirmee) {
+      errorMessage.value = `Entrée refusée : la plaque ne correspond pas à la réservation (${reservation.plaque_vehicule}).`;
+      return;
+    }
+
+    // 3. Valider l'entrée (transaction, contrôles refaits)
+    const res = await validerEntree(reservation.id!);
     validatedReservation.value = res;
     manualToken.value = '';
 
@@ -124,6 +135,23 @@ async function processToken(token: string) {
   } finally {
     processing.value = false;
   }
+}
+
+/** Affiche la plaque attendue ; renvoie true si le gestionnaire confirme qu'elle correspond. */
+async function confirmerPlaque(reservation: Reservation): Promise<boolean> {
+  const alert = await alertController.create({
+    header: 'Vérifier le véhicule',
+    subHeader: reservation.plaque_vehicule,
+    message: `Client : ${reservation.client_nom} — Place ${reservation.place_numero}. La plaque du véhicule correspond-elle ?`,
+    backdropDismiss: false,
+    buttons: [
+      { text: 'Non, refuser', role: 'cancel' },
+      { text: 'Oui, valider l’entrée', role: 'confirm' }
+    ]
+  });
+  await alert.present();
+  const { role } = await alert.onDidDismiss();
+  return role === 'confirm';
 }
 
 async function promptModuleInstallation() {

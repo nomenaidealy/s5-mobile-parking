@@ -148,6 +148,11 @@ export function demarrerNotifications(uid: string): void {
             annulerRappelFin(d.id);
           } else if (r.statut === "annulee") {
             annulerRappelFin(d.id);
+          } else if (r.statut === "expiree") {
+            notifier(
+              "Réservation expirée",
+              `Vous n'êtes pas arrivé à temps : la place ${r.place_numero} a été libérée.`
+            );
           }
         }
 

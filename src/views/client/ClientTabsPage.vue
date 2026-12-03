@@ -22,5 +22,12 @@
 
 <script setup lang="ts">
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel } from "@ionic/vue";
+import { computed } from "vue";
 import { car, calendar, person } from "ionicons/icons";
+import { useAuth } from "@/composables/useAuth";
+import { useExpirationAuto } from "@/composables/useExpirationAuto";
+
+// Expire automatiquement les réservations du client non utilisées à temps
+const { user } = useAuth();
+useExpirationAuto(computed(() => user.value?.uid));
 </script>

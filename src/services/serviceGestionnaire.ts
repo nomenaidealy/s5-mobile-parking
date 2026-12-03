@@ -1,6 +1,7 @@
 import { db } from "@/firebase/config";
 import { PLACE_ZONES, type ParkingPlace, type PlaceZone, type Reservation, type UserProfile } from "@/types/parking";
-import { calculateParkingFee } from "@/utils/format";
+import { calculateParkingFee, formatDateTime } from "@/utils/format";
+import { debutFenetreEntree, finFenetreEntree } from "@/config/reglesParking";
 import { addDoc, collection, deleteDoc, doc, getDocs, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
 
 export async function approveClientKyc(clientUid: string): Promise<void> {
@@ -19,40 +20,60 @@ export async function rejectClientKyc(clientUid: string, motif: string): Promise
     })
 }
 
-export async function validateEntryByQrToken(qrToken: string): Promise<Reservation> {
-    const cleanToken = qrToken.trim();
+/** Contrôles communs avant d'accepter une entrée (statut + horaire). */
+function verifierReservationPourEntree(reservation: Reservation): void {
+    if (reservation.statut === 'en_cours') {
+        throw new Error(`Le véhicule ${reservation.plaque_vehicule} est déjà garé sur la place ${reservation.place_numero}`);
+    }
+    if (reservation.statut !== 'reservee') {
+        throw new Error(`Réservation non valide (statut actuel : ${reservation.statut})`);
+    }
+    const maintenant = Date.now();
+    const heure = (ms: number) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    if (maintenant < debutFenetreEntree(reservation)) {
+        throw new Error(`Trop tôt : entrée possible à partir de ${heure(debutFenetreEntree(reservation))} (arrivée prévue ${formatDateTime(reservation.date_debut_prevue)})`);
+    }
+    if (maintenant > finFenetreEntree(reservation)) {
+        throw new Error(`Réservation expirée : le client devait arriver avant ${heure(finFenetreEntree(reservation))}`);
+    }
+}
 
+/**
+ * Étape 1 du scan : retrouve la réservation du QR Code et vérifie qu'elle est utilisable.
+ * N'écrit rien : le gestionnaire doit ensuite confirmer la plaque du véhicule.
+ */
+export async function trouverReservationParQr(qrToken: string): Promise<Reservation> {
+    const cleanToken = qrToken.trim();
     if (!cleanToken) {
         throw new Error('QR Code vide ou invalide');
     }
 
-    // 1. Rechercher la réservation correspondant au QR
-    const q = query(collection(db, 'reservations'), where('qr_token', '==', cleanToken));
-    const snap = await getDocs(q);
-
+    const snap = await getDocs(query(collection(db, 'reservations'), where('qr_token', '==', cleanToken)));
     if (snap.empty) {
         throw new Error('Aucune réservation ne correspond au QR Code soumis');
     }
 
-    const resRef = snap.docs[0].ref;
+    const reservation = { id: snap.docs[0].id, ...snap.docs[0].data() } as Reservation;
+    verifierReservationPourEntree(reservation);
+    return reservation;
+}
 
-    // 2. Transaction : on relit tout DANS la transaction pour éviter qu'un
-    //    double scan simultané valide deux fois la même entrée.
+/**
+ * Étape 2 du scan (après confirmation de la plaque) : valide l'entrée.
+ * Transaction : on relit tout pour éviter qu'un double scan valide deux fois la même entrée.
+ */
+export async function validerEntree(reservationId: string): Promise<Reservation> {
+    const resRef = doc(db, 'reservations', reservationId);
+
     return runTransaction(db, async (tx) => {
         const resSnap = await tx.get(resRef);
         if (!resSnap.exists()) {
             throw new Error('Réservation introuvable');
         }
         const reservation = { id: resSnap.id, ...resSnap.data() } as Reservation;
+        verifierReservationPourEntree(reservation);
 
-        if (reservation.statut === 'en_cours') {
-            throw new Error(`Le véhicule ${reservation.plaque_vehicule} est déjà garé sur la place ${reservation.place_numero}`);
-        }
-        if (reservation.statut !== 'reservee') {
-            throw new Error(`Réservation non valide (statut actuel : ${reservation.statut})`);
-        }
-
-        // 3. Vérifier le KYC du client
+        // Vérifier le KYC du client
         const clientSnap = await tx.get(doc(db, 'users', reservation.id_client));
         if (!clientSnap.exists()) {
             throw new Error('Client introuvable');
@@ -62,7 +83,7 @@ export async function validateEntryByQrToken(qrToken: string): Promise<Reservati
             throw new Error(`Identité du client non validée (statut KYC : ${client.kyc_statut})`);
         }
 
-        // 4. Tarif : celui figé à la réservation, sinon celui de la place (anciennes réservations)
+        // Tarif : celui figé à la réservation, sinon celui de la place (anciennes réservations)
         const placeRef = doc(db, 'places', reservation.id_place);
         const placeSnap = await tx.get(placeRef);
         if (!placeSnap.exists()) {

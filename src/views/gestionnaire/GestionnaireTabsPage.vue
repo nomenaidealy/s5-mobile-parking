@@ -35,6 +35,10 @@ import { ref, onUnmounted } from 'vue';
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge } from '@ionic/vue';
 import { carOutline, qrCodeOutline, peopleOutline, gridOutline } from 'ionicons/icons';
 import { useGestionnaireNotifications } from '@/composables/useGestionnaireNotifs';
+import { useExpirationAuto } from '@/composables/useExpirationAuto';
+
+// Libère les places des clients qui ne sont pas venus à temps
+useExpirationAuto(null);
 
 const pendingKycCount = ref(0);
 

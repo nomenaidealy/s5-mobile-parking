@@ -62,8 +62,8 @@
                             conduire</ion-card-title>
                     </ion-card-header>
                     <ion-card-content>
-                        <div v-if="client.kyc_document_base64" class="ion-text-center">
-                            <img :src="client.kyc_document_base64" alt="Justificatif d'identité"
+                        <div v-if="pieceIdentite" class="ion-text-center">
+                            <img :src="pieceIdentite" alt="Justificatif d'identité"
                                 style="width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; border: 1px solid #cbd5e1;" />
                         </div>
                         <div v-else class="ion-text-center ion-padding" style="color: var(--ion-color-medium);">
@@ -73,7 +73,7 @@
                     </ion-card-content>
                 </ion-card>
 
-                <div v-if="client.kyc_document_base64" class="ion-padding-horizontal" style="margin-top: 16px;">
+                <div v-if="pieceIdentite" class="ion-padding-horizontal" style="margin-top: 16px;">
                     <ion-button expand="block" color="success" :disabled="submitting || client.kyc_statut === 'valide'"
                         @click="handleApprove">
                         <ion-icon :icon="checkmarkCircleOutline" slot="start" />
@@ -108,6 +108,7 @@ import type { UserProfile } from '@/types/parking';
 import { formatDateTime } from '@/utils/format';
 import { approveClientKyc, rejectClientKyc } from '@/services/serviceGestionnaire';
 import KycStatusBadge from '@/components/KycStatusBadge.vue';
+import { usePieceIdentite } from '@/composables/usePieceIdentite';
 
 const route = useRoute();
 const router = useRouter();
@@ -125,6 +126,9 @@ const unsubscribe = onSnapshot(doc(db, 'users', clientUid), (snap) => {
 });
 
 onUnmounted(() => unsubscribe());
+
+// Photo stockée à part (kyc_documents/{uid}) ; repli sur l'ancien champ du profil
+const { image: pieceIdentite } = usePieceIdentite(clientUid, () => client.value?.kyc_document_base64);
 
 async function showToast(message: string, color: 'success' | 'danger' | 'warning') {
     const toast = await toastController.create({

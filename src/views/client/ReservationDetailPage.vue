@@ -33,6 +33,10 @@
             <img v-if="qrImage" :src="qrImage" alt="QR Code d'accès" class="qr" />
             <ion-spinner v-else />
             <p class="aide">Présentez ce QR Code au gestionnaire à l'entrée du parking.</p>
+            <p class="aide">
+              Entrée possible entre <strong>{{ heureDebutEntree }}</strong> et
+              <strong>{{ heureLimite }}</strong>. Passé ce délai, la réservation expire.
+            </p>
             <p class="ref">Réf. {{ reservation.id }}</p>
           </ion-card-content>
         </ion-card>
@@ -66,6 +70,18 @@
               Du {{ formatDateTime(reservation.heure_entree_reelle) }}<br />
               au {{ formatDateTime(reservation.heure_sortie_reelle) }}
             </p>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- EXPIREE : explication -->
+        <ion-card v-if="reservation.statut === 'expiree'">
+          <ion-card-content>
+            <ion-text color="warning">
+              <p>
+                Vous ne vous êtes pas présenté avant {{ heureLimite }}. La réservation a expiré et la
+                place a été libérée.
+              </p>
+            </ion-text>
           </ion-card-content>
         </ion-card>
 
@@ -120,6 +136,7 @@ import { annulerReservation } from "@/services/clientService";
 import ReservationStatusBadge from "@/components/ReservationStatusBadge.vue";
 import { formatDateTime, formatDuration, formatDureePrevue, formatTarif } from "@/utils/format";
 import type { Reservation } from "@/types/parking";
+import { debutFenetreEntree, finFenetreEntree } from "@/config/reglesParking";
 
 const route = useRoute();
 const { profile } = useAuth();
@@ -191,6 +208,12 @@ const chrono = computed(() => {
   void tick.value; // dépendance au tick pour forcer le recalcul
   return formatDuration(reservation.value?.heure_entree_reelle);
 });
+
+// ---------- Fenêtre d'entrée ----------
+const heureFormat = (ms: number) =>
+  new Date(ms).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const heureDebutEntree = computed(() => (reservation.value ? heureFormat(debutFenetreEntree(reservation.value)) : ""));
+const heureLimite = computed(() => (reservation.value ? heureFormat(finFenetreEntree(reservation.value)) : ""));
 
 // ---------- 4. L'annulation ----------
 const annulation = ref(false);

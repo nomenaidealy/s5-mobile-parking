@@ -106,7 +106,7 @@ export function useMesReservations() {
   // Historique : la plus récente en premier
   const historique = computed(() =>
     reservations.value
-      .filter((r) => r.statut === "terminee" || r.statut === "annulee")
+      .filter((r) => r.statut === "terminee" || r.statut === "annulee" || r.statut === "expiree")
       .sort(parDateDesc("createdAt"))
   );
 

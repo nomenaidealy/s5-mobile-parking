@@ -38,6 +38,7 @@
             v-model="dateArrivee"
             type="datetime-local"
             :min="dateMin"
+            :max="dateMax"
             label="Date et heure d'arrivée"
             label-placement="stacked"
             fill="outline"
@@ -132,6 +133,7 @@ import { choisirEtCompresserImage } from "@/services/imageService";
 import { envoyerPieceIdentite, reserverPlace } from "@/services/clientService";
 import KycStatusBadge from "@/components/KycStatusBadge.vue";
 import type { ParkingPlace } from "@/types/parking";
+import { RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
 
 const route = useRoute();
 const router = useRouter();
@@ -168,6 +170,7 @@ function versDatetimeLocal(d: Date): string {
 }
 
 const dateMin = versDatetimeLocal(new Date()); // pas de date passée
+const dateMax = versDatetimeLocal(new Date(Date.now() + RESERVATION_MAX_AVANCE_H * 3600000));
 const dateArrivee = ref(versDatetimeLocal(new Date(Date.now() + 60 * 60 * 1000))); // dans 1 h par défaut
 
 // Départ par défaut : 2 h après l'arrivée
@@ -253,6 +256,10 @@ async function confirmer() {
     erreur.value = "La date d'arrivée doit être dans le futur.";
     return;
   }
+  if (date.getTime() > Date.now() + RESERVATION_MAX_AVANCE_H * 3600000) {
+    erreur.value = `On ne peut pas réserver plus de ${RESERVATION_MAX_AVANCE_H} h à l'avance.`;
+    return;
+  }
   if (dureeHeures.value <= 0) {
     erreur.value = "La date de départ doit être après la date d'arrivée.";
     return;
@@ -281,6 +288,8 @@ async function confirmer() {
     const message = e instanceof Error ? e.message : "";
     if (message === "PLACE_DEJA_PRISE") {
       erreur.value = "Désolé, cette place vient d'être réservée par quelqu'un d'autre.";
+    } else if (message === "TROP_EN_AVANCE") {
+      erreur.value = `On ne peut pas réserver plus de ${RESERVATION_MAX_AVANCE_H} h à l'avance.`;
     } else if (message === "DUREE_INVALIDE") {
       erreur.value = "La durée de stationnement est invalide.";
     } else if (message === "PLACE_INTROUVABLE") {

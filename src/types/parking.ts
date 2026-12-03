@@ -5,7 +5,7 @@ export type KycStatut = 'non_soumis' | 'en_attente' | 'valide' | 'refuse';
 export const PLACE_ZONES = ['Sous-sol', 'Extérieur', 'VIP', 'Électrique'] as const;
 export type PlaceZone = (typeof PLACE_ZONES)[number];
 export type PlaceStatut = 'libre' | 'reservee' | 'occupee';
-export type ReservationStatut = 'reservee' | 'en_cours' | 'terminee' | 'annulee';
+export type ReservationStatut = 'reservee' | 'en_cours' | 'terminee' | 'annulee' | 'expiree';
 
 export interface UserProfile {
   uid: string;
@@ -19,6 +19,12 @@ export interface UserProfile {
   kyc_motif_refus: string | null;
   fcmToken: string | null;
   createdAt: Timestamp;
+}
+
+export interface KycDocument {
+  uid: string;
+  image_base64: string;
+  envoyeLe: Timestamp;
 }
 
 export interface ParkingPlace {
