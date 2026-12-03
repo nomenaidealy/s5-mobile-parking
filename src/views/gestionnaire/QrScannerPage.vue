@@ -2,84 +2,50 @@
     <ion-page>
         <ion-header>
             <ion-toolbar color="primary">
-                <ion-title>Contrôle Entrée (Scan QR)</ion-title>
+                <ion-title>Scanner</ion-title>
+                <ion-buttons slot="end">
+                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
+                        <ion-icon slot="icon-only" :icon="logOutOutline" />
+                    </ion-button>
+                </ion-buttons>
             </ion-toolbar>
         </ion-header>
 
         <ion-content class="ion-padding">
-            <!-- Bloc Caméra Native -->
-            <ion-card>
-                <ion-card-header>
-                    <ion-card-title style="font-size: 1.1rem;">Scanner le pass client</ion-card-title>
-                    <ion-card-subtitle>Vérification automatique de la réservation et du statut KYC</ion-card-subtitle>
-                </ion-card-header>
-                <ion-card-content class="ion-text-center">
-                    <div
-                        style="background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 12px; padding: 28px 16px; margin-bottom: 16px;">
-                        <ion-icon :icon="qrCodeOutline" style="font-size: 64px; color: var(--ion-color-primary);" />
-                        <p style="margin-top: 8px; color: #475569;">
-                            Placez le QR Code du client devant la caméra
-                        </p>
-                    </div>
+            <div class="carte centre">
+                <ion-icon :icon="qrCodeOutline" class="icone-qr" />
+                <p class="aide">QR client ou ticket : entrée ou sortie.</p>
+                <ion-button expand="block" :disabled="processing" @click="startNativeScan">
+                    <ion-icon :icon="cameraOutline" slot="start" />
+                    Scanner
+                </ion-button>
+            </div>
 
-                    <ion-button expand="block" size="large" :disabled="processing" @click="startNativeScan">
-                        <ion-icon :icon="cameraOutline" slot="start" />
-                        Ouvrir la caméra QR
-                    </ion-button>
-                </ion-card-content>
-            </ion-card>
+            <div class="carte">
+                <ion-input v-model="manualToken" label="Code" label-placement="stacked" fill="outline"
+                    placeholder="T-4KX9QZ" class="champ" @keyup.enter="processToken(manualToken)" />
+                <ion-button expand="block" fill="outline" :disabled="processing || !manualToken.trim()"
+                    @click="processToken(manualToken)">
+                    <ion-spinner v-if="processing" name="crescent" slot="start" />
+                    <ion-icon v-else :icon="checkmarkDoneOutline" slot="start" />
+                    Valider le code
+                </ion-button>
+            </div>
 
-            <!-- Bloc Saisie Manuelle / Test Web -->
-            <ion-card>
-                <ion-card-header>
-                    <ion-card-title style="font-size: 1rem;">Saisie manuelle du code (Secours / Web)</ion-card-title>
-                </ion-card-header>
-                <ion-card-content>
-                    <ion-item fill="outline" style="margin-bottom: 12px;">
-                        <ion-input v-model="manualToken" label="Token QR" label-placement="floating"
-                            placeholder="Ex: SP-2026-XYZ123" @keyup.enter="processToken(manualToken)" />
-                    </ion-item>
+            <div v-if="validatedReservation" class="carte resultat-succes">
+                <ion-text color="success">
+                    <p class="resultat-titre"><ion-icon :icon="checkmarkCircleOutline" /> Entrée validée</p>
+                </ion-text>
+                <p>{{ validatedReservation.plaque_vehicule }} · Place {{ validatedReservation.place_numero }}</p>
+                <p class="aide">{{ validatedReservation.client_nom }}</p>
+            </div>
 
-                    <ion-button expand="block" fill="outline" :disabled="processing || !manualToken.trim()"
-                        @click="processToken(manualToken)">
-                        <ion-spinner v-if="processing" name="crescent" slot="start" />
-                        <ion-icon v-else :icon="checkmarkDoneOutline" slot="start" />
-                        Valider ce code
-                    </ion-button>
-                </ion-card-content>
-            </ion-card>
-
-            <!-- Résultat : Succès -->
-            <ion-card v-if="validatedReservation" style="border-left: 6px solid #16a34a; background: #f0fdf4;">
-                <ion-card-header>
-                    <div style="display: flex; align-items: center; gap: 8px; color: #15803d;">
-                        <ion-icon :icon="checkmarkCircleOutline" style="font-size: 28px;" />
-                        <ion-card-title style="color: #15803d;">Entrée Autorisée</ion-card-title>
-                    </div>
-                </ion-card-header>
-                <ion-card-content style="color: #14532d;">
-                    <p><strong>Client :</strong> {{ validatedReservation.client_nom }}</p>
-                    <p><strong>Véhicule :</strong> {{ validatedReservation.plaque_vehicule }}</p>
-                    <p><strong>Place attribuée :</strong> {{ validatedReservation.place_numero }}</p>
-                    <p style="margin-top: 8px; font-size: 0.85rem;">
-                        La place est désormais marquée <strong>Occupée</strong> et le chronomètre de stationnement a
-                        démarré.
-                    </p>
-                </ion-card-content>
-            </ion-card>
-
-            <!-- Résultat : Erreur / Refus -->
-            <ion-card v-if="errorMessage" style="border-left: 6px solid #dc2626; background: #fef2f2;">
-                <ion-card-header>
-                    <div style="display: flex; align-items: center; gap: 8px; color: #b91c1c;">
-                        <ion-icon :icon="alertCircleOutline" style="font-size: 28px;" />
-                        <ion-card-title style="color: #b91c1c;">Entrée Refusée</ion-card-title>
-                    </div>
-                </ion-card-header>
-                <ion-card-content style="color: #7f1d1d;">
-                    <p>{{ errorMessage }}</p>
-                </ion-card-content>
-            </ion-card>
+            <div v-if="errorMessage" class="carte resultat-erreur">
+                <ion-text color="danger">
+                    <p class="resultat-titre"><ion-icon :icon="alertCircleOutline" /> Refusé</p>
+                </ion-text>
+                <p>{{ errorMessage }}</p>
+            </div>
         </ion-content>
     </ion-page>
 </template>
@@ -87,15 +53,23 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import {
-  IonPage,IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
-  IonCardContent, IonItem, IonInput, IonButton, IonIcon, IonSpinner, alertController, toastController
+  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent, IonInput, IonButton, IonIcon, IonSpinner, IonText,
+  alertController, toastController
 } from '@ionic/vue';
-import { qrCodeOutline, cameraOutline, checkmarkDoneOutline, checkmarkCircleOutline, alertCircleOutline } from 'ionicons/icons';
+import { qrCodeOutline, cameraOutline, checkmarkDoneOutline, checkmarkCircleOutline, alertCircleOutline, logOutOutline } from 'ionicons/icons';
+import { deconnecterUtilisateur } from '@/services/authService';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
-import { validateEntryByQrToken } from '@/services/serviceGestionnaire';
+import { useRouter } from 'vue-router';
+import { trouverReservationParQr, validerEntree, verifierReservationPourEntree } from '@/services/serviceGestionnaire';
 import type { Reservation } from '@/types/parking';
 
+const router = useRouter();
+
+async function seDeconnecter() {
+  await deconnecterUtilisateur();
+  router.replace('/login');
+}
 const manualToken = ref('');
 const processing = ref(false);
 const validatedReservation = ref<Reservation | null>(null);
@@ -109,7 +83,33 @@ async function processToken(token: string) {
   errorMessage.value = null;
 
   try {
-    const res = await validateEntryByQrToken(token);
+    // 1. Retrouver la réservation ou le ticket (aucune écriture)
+    const reservation = await trouverReservationParQr(token);
+
+    // Véhicule déjà garé : c'est une sortie
+    if (reservation.statut === 'en_cours') {
+      manualToken.value = '';
+      const toast = await toastController.create({
+        message: `Sortie : ${reservation.plaque_vehicule} (Place ${reservation.place_numero})`,
+        duration: 2500,
+        color: 'primary'
+      });
+      await toast.present();
+      router.push(`/gestionnaire/session/${reservation.id}?ticket=ok`);
+      return;
+    }
+
+    verifierReservationPourEntree(reservation);
+
+    // 2. Le gestionnaire compare la plaque attendue avec le véhicule devant lui
+    const plaqueConfirmee = await confirmerPlaque(reservation);
+    if (!plaqueConfirmee) {
+      errorMessage.value = `Entrée refusée : la plaque ne correspond pas à la réservation (${reservation.plaque_vehicule}).`;
+      return;
+    }
+
+    // 3. Valider l'entrée (transaction, contrôles refaits)
+    const res = await validerEntree(reservation.id!);
     validatedReservation.value = res;
     manualToken.value = '';
 
@@ -124,6 +124,23 @@ async function processToken(token: string) {
   } finally {
     processing.value = false;
   }
+}
+
+/** Affiche la plaque attendue ; renvoie true si le gestionnaire confirme qu'elle correspond. */
+async function confirmerPlaque(reservation: Reservation): Promise<boolean> {
+  const alert = await alertController.create({
+    header: 'Vérifier le véhicule',
+    subHeader: reservation.plaque_vehicule,
+    message: `Client : ${reservation.client_nom} — Place ${reservation.place_numero}. La plaque du véhicule correspond-elle ?`,
+    backdropDismiss: false,
+    buttons: [
+      { text: 'Non, refuser', role: 'cancel' },
+      { text: 'Oui, valider l’entrée', role: 'confirm' }
+    ]
+  });
+  await alert.present();
+  const { role } = await alert.onDidDismiss();
+  return role === 'confirm';
 }
 
 async function promptModuleInstallation() {
@@ -198,3 +215,10 @@ async function startNativeScan() {
   }
 }
 </script>
+
+<style scoped>
+.icone-qr {
+    font-size: 56px;
+    color: var(--ion-color-primary);
+}
+</style>

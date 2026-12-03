@@ -42,13 +42,6 @@ export function formatDureePrevue(heures: number | null | undefined): string {
   return reste === 0 ? `${jours} j` : `${jours} j ${reste} h`;
 }
 
-/** Montant à payer à la sortie (heure entamée = heure due, minimum 1 h) */
-export function calculateParkingFee(startTs: Timestamp, tarif_horaire: number): number {
-  const diffMs = Math.max(0, Date.now() - startTs.toMillis());
-  const hours = Math.max(1, Math.ceil(diffMs / 3600000));
-  return hours * tarif_horaire;
-}
-
 /** 12000 -> "12 000 Ar" ; 0 -> "Gratuit" */
 export function formatTarif(montant: number): string {
   if (montant === 0) {

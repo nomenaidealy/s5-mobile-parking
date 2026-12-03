@@ -5,108 +5,93 @@
         <ion-buttons slot="start">
           <ion-back-button default-href="/client/places" />
         </ion-buttons>
-        <ion-title>Réserver une place</ion-title>
+        <ion-title>Réserver</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
-      <!-- Chargement de la place -->
-      <div v-if="chargementPlace" class="centre">
+      <div v-if="chargementPlace" class="vide">
         <ion-spinner />
       </div>
 
-      <!-- Place introuvable ou plus libre -->
-      <div v-else-if="!place || place.statut !== 'libre'" class="centre">
-        <p>Cette place n'est plus disponible.</p>
-        <ion-button fill="outline" @click="router.replace('/client/places')">
-          Voir les autres places
-        </ion-button>
+      <div v-else-if="!place || place.statut !== 'libre'" class="vide">
+        <p>Place plus disponible.</p>
+        <ion-button fill="outline" @click="router.replace('/client/places')">Autres places</ion-button>
       </div>
 
       <template v-else>
-        <!-- 1. Résumé de la place -->
-        <ion-card class="resume">
-          <ion-card-header>
-            <ion-card-title>Place {{ place.numero }}</ion-card-title>
-            <ion-card-subtitle>{{ place.zone }} · {{ tarifTexte }}</ion-card-subtitle>
-          </ion-card-header>
-        </ion-card>
+        <div class="carte">
+          <p class="titre-place">Place {{ place.numero }}</p>
+          <p class="aide">{{ place.zone }} · {{ tarifTexte }}</p>
+        </div>
 
-        <!-- 2. Formulaire -->
         <form @submit.prevent="confirmer">
           <ion-input
             v-model="dateArrivee"
             type="datetime-local"
             :min="dateMin"
-            label="Date et heure d'arrivée"
+            :max="dateMax"
+            label="Arrivée"
             label-placement="stacked"
             fill="outline"
             class="champ"
           />
-
           <ion-input
             v-model="dateDepart"
             type="datetime-local"
             :min="dateArrivee"
-            label="Date et heure de départ prévue"
+            label="Départ"
             label-placement="stacked"
             fill="outline"
             class="champ"
-            />
-
-            <p class="estimation" v-if="dureeHeures > 0">
-            Durée : <strong>{{ dureeTexte }}</strong>
-            </p>
-
-         
+          />
           <ion-input
             v-model="plaque"
-            label="Plaque d'immatriculation"
+            label="Plaque"
             label-placement="stacked"
             fill="outline"
-            placeholder="ex : 1234 TBA"
+            placeholder="1234 TBA"
             class="champ"
           />
 
-          <p class="estimation" v-if="place.tarif_horaire > 0">
-            Prix estimé : <strong>{{ prixEstime.toLocaleString("fr-FR") }} Ar</strong>
-          </p>
+          <div class="carte centre">
+            <template v-if="dureeHeures > 0">
+              <p class="aide">Estimation · {{ dureeTexte }}</p>
+              <p class="montant">{{ formatTarif(prixEstime) }}</p>
+              <p v-if="place.tarif_horaire > 0" class="aide">{{ resumerRegles(reglesPlace) }}</p>
+            </template>
+            <ion-text v-else color="danger"><p>Le départ doit suivre l'arrivée.</p></ion-text>
+          </div>
 
-          <!-- 3. Pièce d'identité -->
-          <ion-card class="kyc">
-            <ion-card-header>
-              <ion-card-subtitle>Pièce d'identité</ion-card-subtitle>
-            </ion-card-header>
-            <ion-card-content>
+          <div class="carte">
+            <div class="ligne">
+              <span>Pièce d'identité</span>
               <KycStatusBadge :statut="profile?.kyc_statut" />
+            </div>
+            <ion-text color="danger" v-if="profile?.kyc_statut === 'refuse' && profile?.kyc_motif_refus">
+              <p>{{ profile.kyc_motif_refus }}</p>
+            </ion-text>
+            <p v-if="profile?.kyc_statut === 'en_attente'" class="aide">Accès au parking après validation.</p>
+            <ion-button
+              v-if="doitEnvoyerPiece"
+              expand="block"
+              fill="outline"
+              :disabled="envoiPiece"
+              @click="ajouterPiece"
+            >
+              <ion-spinner v-if="envoiPiece" name="crescent" />
+              <span v-else>{{ profile?.kyc_statut === "refuse" ? "Renvoyer ma pièce" : "Ajouter ma pièce" }}</span>
+            </ion-button>
+          </div>
 
-              <ion-text color="danger" v-if="profile?.kyc_statut === 'refuse' && profile?.kyc_motif_refus">
-                <p>Motif du refus : {{ profile.kyc_motif_refus }}</p>
-              </ion-text>
-
-              <p v-if="profile?.kyc_statut === 'en_attente'" class="aide">
-                Vous pouvez réserver. L'accès au parking sera autorisé une fois votre pièce validée.
-              </p>
-
-              <template v-if="doitEnvoyerPiece">
-                <p class="aide">Ajoutez la photo de votre CIN ou permis pour pouvoir réserver.</p>
-                <ion-button expand="block" fill="outline" :disabled="envoiPiece" @click="ajouterPiece">
-                  <ion-spinner v-if="envoiPiece" name="crescent" />
-                  <span v-else>
-                    {{ profile?.kyc_statut === "refuse" ? "Envoyer une nouvelle pièce" : "Ajouter ma pièce d'identité" }}
-                  </span>
-                </ion-button>
-              </template>
-            </ion-card-content>
-          </ion-card>
-
-          <!-- Messages -->
+          <ion-text color="warning" v-if="limiteAtteinte">
+            <p>Limite de {{ MAX_RESERVATIONS_ACTIVES }} réservations en cours atteinte.</p>
+          </ion-text>
           <ion-text color="danger" v-if="erreur"><p>{{ erreur }}</p></ion-text>
 
-          <!-- 4. Validation -->
-          <ion-button type="submit" expand="block" :disabled="chargement || doitEnvoyerPiece">
+          <ion-button type="submit" expand="block" :disabled="chargement || doitEnvoyerPiece || limiteAtteinte">
             <ion-spinner v-if="chargement" name="crescent" />
-            <span v-else>Confirmer la réservation</span>
+            <span v-else>Confirmer</span>
           </ion-button>
         </form>
       </template>
@@ -119,8 +104,7 @@ import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent,
-  IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonInput, IonSelect, IonSelectOption, IonButton, IonText, IonSpinner,
+  IonInput, IonButton, IonText, IonSpinner,
 } from "@ionic/vue";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase/config";
@@ -129,6 +113,10 @@ import { choisirEtCompresserImage } from "@/services/imageService";
 import { envoyerPieceIdentite, reserverPlace } from "@/services/clientService";
 import KycStatusBadge from "@/components/KycStatusBadge.vue";
 import type { ParkingPlace } from "@/types/parking";
+import { MAX_RESERVATIONS_ACTIVES, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
+import { estimerPrix, reglesDeZone, resumerRegles } from "@/utils/tarification";
+import { formatTarif } from "@/utils/format";
+import { useTarification } from "@/composables/useTarification";
 
 const route = useRoute();
 const router = useRouter();
@@ -165,10 +153,21 @@ function versDatetimeLocal(d: Date): string {
 }
 
 const dateMin = versDatetimeLocal(new Date()); // pas de date passée
+const dateMax = versDatetimeLocal(new Date(Date.now() + RESERVATION_MAX_AVANCE_H * 3600000));
 const dateArrivee = ref(versDatetimeLocal(new Date(Date.now() + 60 * 60 * 1000))); // dans 1 h par défaut
 
 // Départ par défaut : 2 h après l'arrivée
 const dateDepart = ref(versDatetimeLocal(new Date(Date.now() + 3 * 60 * 60 * 1000)));
+
+// Quand l'arrivée change, le départ suit en gardant la même durée
+watch(dateArrivee, (nouvelle, ancienne) => {
+  const n = new Date(nouvelle).getTime();
+  const a = new Date(ancienne).getTime();
+  const d = new Date(dateDepart.value).getTime();
+  if (isNaN(n) || isNaN(a) || isNaN(d)) return;
+  const ecart = d > a ? d - a : 2 * 3600000; // 2 h par défaut si l'ancien départ était incohérent
+  dateDepart.value = versDatetimeLocal(new Date(n + ecart));
+});
 
 // Durée calculée en heures (arrondie à l'heure supérieure, comme le tarif)
 const dureeHeures = computed(() => {
@@ -196,7 +195,19 @@ watch(
   { immediate: true }
 );
 
-const prixEstime = computed(() => (place.value ? place.value.tarif_horaire * dureeHeures.value : 0));
+const { zones } = useTarification();
+
+const reglesPlace = computed(() => {
+  const p = place.value;
+  if (!p) return reglesDeZone(zones.value, "Sous-sol");
+  return { ...reglesDeZone(zones.value, p.zone), tarif_horaire: p.tarif_horaire };
+});
+
+const prixEstime = computed(() => (place.value ? estimerPrix(dureeHeures.value, reglesPlace.value) : 0));
+
+const limiteAtteinte = computed(
+  () => (profile.value?.reservations_actives?.length ?? 0) >= MAX_RESERVATIONS_ACTIVES
+);
 
 // ---------- 3. Pièce d'identité ----------
 const doitEnvoyerPiece = computed(
@@ -215,7 +226,7 @@ async function ajouterPiece() {
     // useAuth (temps réel) met à jour le badge tout seul
   } catch (e) {
     console.error(e);
-    erreur.value = "Impossible d'envoyer la pièce d'identité. Réessaie.";
+    erreur.value = "Envoi impossible, réessayez.";
   } finally {
     envoiPiece.value = false;
   }
@@ -240,6 +251,14 @@ async function confirmer() {
     erreur.value = "La date d'arrivée doit être dans le futur.";
     return;
   }
+  if (date.getTime() > Date.now() + RESERVATION_MAX_AVANCE_H * 3600000) {
+    erreur.value = `On ne peut pas réserver plus de ${RESERVATION_MAX_AVANCE_H} h à l'avance.`;
+    return;
+  }
+  if (dureeHeures.value <= 0) {
+    erreur.value = "La date de départ doit être après la date d'arrivée.";
+    return;
+  }
   if (!plaque.value.trim()) {
     erreur.value = "La plaque d'immatriculation est obligatoire.";
     return;
@@ -262,8 +281,16 @@ async function confirmer() {
   } catch (e) {
     console.error(e);
     const message = e instanceof Error ? e.message : "";
-    if (message === "PLACE_DEJA_PRISE") {
-      erreur.value = "Désolé, cette place vient d'être réservée par quelqu'un d'autre.";
+    if (message === "TARIFICATION_ABSENTE") {
+      erreur.value = "Réservations pas encore ouvertes.";
+    } else if (message === "LIMITE_RESERVATIONS") {
+      erreur.value = `Vous avez déjà ${MAX_RESERVATIONS_ACTIVES} réservations en cours.`;
+    } else if (message === "PLACE_DEJA_PRISE") {
+      erreur.value = "Place réservée entre-temps.";
+    } else if (message === "TROP_EN_AVANCE") {
+      erreur.value = `On ne peut pas réserver plus de ${RESERVATION_MAX_AVANCE_H} h à l'avance.`;
+    } else if (message === "DUREE_INVALIDE") {
+      erreur.value = "La durée de stationnement est invalide.";
     } else if (message === "PLACE_INTROUVABLE") {
       erreur.value = "Cette place n'existe plus.";
     } else {
@@ -276,26 +303,15 @@ async function confirmer() {
 </script>
 
 <style scoped>
-.centre {
-  text-align: center;
-  margin-top: 40px;
-}
-.resume {
-  margin: 0 0 16px;
-}
-.champ {
-  margin-bottom: 14px;
-}
-.estimation {
-  margin: 4px 0 16px;
-  font-size: 15px;
-}
-.kyc {
-  margin: 0 0 16px;
+.titre-place {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 .aide {
-  font-size: 13px;
-  color: var(--ion-color-medium);
-  margin: 8px 0;
+  margin: 4px 0;
+}
+.ligne {
+  margin-bottom: 8px;
 }
 </style>

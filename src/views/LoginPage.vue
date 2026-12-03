@@ -1,11 +1,13 @@
 <template>
   <ion-page>
     <ion-content class="ion-padding">
-      <!-- En-tête -->
       <div class="entete">
-        <h1>Bienvenue sur SmartPark</h1>
-        <p>Réservez votre place de parking en quelques secondes</p>
+        <ion-icon :icon="carSportOutline" class="logo" />
+        <h1>Mobile Park</h1>
+        <p class="aide">Réservez votre place</p>
       </div>
+
+      <div class="carte">
 
       <!-- Choix Connexion / Inscription -->
       <ion-segment v-model="mode">
@@ -37,7 +39,7 @@
           />
           <ion-input
             v-model="plaqueDefaut"
-            label="Plaque d'immatriculation (ex : 1234 TBA)"
+            label="Plaque (ex : 1234 TBA)"
             label-placement="floating"
             fill="outline"
             class="champ"
@@ -81,11 +83,12 @@
         </ion-button>
       </form>
 
-      <!-- Google : marche avec ionic serve, PAS dans l'APK (voir explication) -->
       <p class="separateur">ou</p>
       <ion-button expand="block" fill="outline" :disabled="chargement" @click="avecGoogle">
+        <ion-icon slot="start" :icon="logoGoogle" />
         Continuer avec Google
       </ion-button>
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -101,7 +104,9 @@ import {
   IonInputPasswordToggle,
   IonButton,
   IonText,
+  IonIcon,
 } from "@ionic/vue";
+import { carSportOutline, logoGoogle } from "ionicons/icons";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { FirebaseError } from "firebase/app";
@@ -200,7 +205,19 @@ async function motDePasseOublie() {
 <style scoped>
 .entete {
   text-align: center;
-  margin: 32px 0 24px;
+  margin: 40px 0 20px;
+}
+.entete h1 {
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+.logo {
+  font-size: 56px;
+  color: var(--ion-color-primary);
+}
+ion-segment {
+  margin-bottom: 8px;
 }
 .champ {
   margin-top: 12px;

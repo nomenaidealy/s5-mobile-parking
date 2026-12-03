@@ -62,19 +62,31 @@ async function programmerRappelFin(r: Reservation): Promise<void> {
 
   const fin = r.heure_entree_reelle.toMillis() + r.duree_prevue_heures * 3600000;
   const rappel = new Date(fin - 15 * 60000);
-  if (rappel.getTime() <= Date.now()) return; // déjà passé
+  const maintenant = Date.now();
+
+  const notifications = [];
+  if (rappel.getTime() > maintenant) {
+    notifications.push({
+      id: idRappel(r.id),
+      title: "Fin de stationnement bientôt",
+      body: `Il reste 15 minutes sur la place ${r.place_numero}.`,
+      schedule: { at: rappel, allowWhileIdle: true },
+    });
+  }
+  if (fin > maintenant) {
+    notifications.push({
+      id: idRappel(r.id) + 1,
+      title: "Durée prévue dépassée",
+      body: r.regles_tarif?.taux_majoration_depassement
+        ? `Chaque heure supplémentaire sur la place ${r.place_numero} est majorée de ${Math.round(r.regles_tarif.taux_majoration_depassement * 100)} %.`
+        : `Les heures supplémentaires sur la place ${r.place_numero} sont facturées en plus.`,
+      schedule: { at: new Date(fin), allowWhileIdle: true },
+    });
+  }
+  if (notifications.length === 0) return;
 
   try {
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: idRappel(r.id),
-          title: "Fin de stationnement bientôt",
-          body: `Il reste 15 minutes sur la place ${r.place_numero}.`,
-          schedule: { at: rappel, allowWhileIdle: true },
-        },
-      ],
-    });
+    await LocalNotifications.schedule({ notifications });
   } catch (e) {
     console.error("Erreur programmation rappel :", e);
   }
@@ -82,7 +94,9 @@ async function programmerRappelFin(r: Reservation): Promise<void> {
 
 async function annulerRappelFin(reservationId: string): Promise<void> {
   try {
-    await LocalNotifications.cancel({ notifications: [{ id: idRappel(reservationId) }] });
+    await LocalNotifications.cancel({
+      notifications: [{ id: idRappel(reservationId) }, { id: idRappel(reservationId) + 1 }],
+    });
   } catch {
     // pas de rappel programmé : rien à faire
   }
@@ -148,6 +162,11 @@ export function demarrerNotifications(uid: string): void {
             annulerRappelFin(d.id);
           } else if (r.statut === "annulee") {
             annulerRappelFin(d.id);
+          } else if (r.statut === "expiree") {
+            notifier(
+              "Réservation expirée",
+              `Vous n'êtes pas arrivé à temps : la place ${r.place_numero} a été libérée.`
+            );
           }
         }
 

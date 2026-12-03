@@ -6,8 +6,12 @@ import {
   signInWithEmailAndPassword,
   signOut,
   signInWithPopup,
+  signInWithCredential,
+  GoogleAuthProvider,
   type User,
 } from "firebase/auth";
+import { Capacitor } from "@capacitor/core";
+import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 import { auth, db, googleProvider } from "@/firebase/config";
 import { doc, getDoc, setDoc, Timestamp } from "firebase/firestore";
 import type { UserProfile } from "@/types/parking";
@@ -50,6 +54,13 @@ export async function connecterUtilisateur(email: string, password: string): Pro
 }
 
 export async function deconnecterUtilisateur(): Promise<void> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await FirebaseAuthentication.signOut();
+    } catch (e) {
+      console.warn("Déconnexion native :", e);
+    }
+  }
   await signOut(auth);
 }
 
@@ -80,10 +91,20 @@ export function messageErreur(code: string): string {
   }
 }
 
+async function connexionGoogle(): Promise<User> {
+  if (Capacitor.isNativePlatform()) {
+    const resultat = await FirebaseAuthentication.signInWithGoogle();
+    const idToken = resultat.credential?.idToken;
+    if (!idToken) throw new Error("Connexion Google annulée ou jeton manquant.");
+    const credential = GoogleAuthProvider.credential(idToken);
+    return (await signInWithCredential(auth, credential)).user;
+  }
+  return (await signInWithPopup(auth, googleProvider)).user;
+}
+
 export async function loginGoogle(): Promise<User> {
-  // 1. Ouvrir la fenêtre Google et connecter l'utilisateur
-  const resultat = await signInWithPopup(auth, googleProvider);
-  const user = resultat.user;
+  // 1. Connecter l'utilisateur avec Google
+  const user = await connexionGoogle();
 
   // 2. Vérifier si son profil existe déjà dans Firestore
   const ref = doc(db, "users", user.uid);

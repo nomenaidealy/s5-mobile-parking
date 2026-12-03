@@ -16,6 +16,7 @@ const correspondance: Record<ReservationStatut, { texte: string; couleur: string
   en_cours: { texte: "En cours", couleur: "success" },
   terminee: { texte: "Terminée", couleur: "medium" },
   annulee: { texte: "Annulée", couleur: "danger" },
+  expiree: { texte: "Expirée", couleur: "warning" },
 };
 
 const infos = computed(

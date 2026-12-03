@@ -79,8 +79,9 @@ export function useAuth() {
   const estConnecte = computed(() => user.value !== null);
   const role = computed(() => profile.value?.role ?? null);
   const estGestionnaire = computed(() => role.value === "gestionnaire");
+  const estAdmin = computed(() => role.value === "admin");
   const kycValide = computed(() => profile.value?.kyc_statut === "valide");
   const loading = computed(() => !pret.value);
 
-  return { user, profile, loading, estConnecte, role, estGestionnaire, kycValide };
+  return { user, profile, loading, estConnecte, role, estGestionnaire, estAdmin, kycValide };
 }
