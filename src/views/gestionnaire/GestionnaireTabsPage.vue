@@ -20,6 +20,11 @@
                         {{ pendingKycCount }}
                     </ion-badge>
                 </ion-tab-button>
+
+                <ion-tab-button tab="places" href="/gestionnaire/tabs/places">
+                    <ion-icon :icon="gridOutline" />
+                    <ion-label>Places</ion-label>
+                </ion-tab-button>
             </ion-tab-bar>
         </ion-tabs>
     </ion-page>
@@ -28,7 +33,7 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue';
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge } from '@ionic/vue';
-import { carOutline, qrCodeOutline, peopleOutline } from 'ionicons/icons';
+import { carOutline, qrCodeOutline, peopleOutline, gridOutline } from 'ionicons/icons';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 

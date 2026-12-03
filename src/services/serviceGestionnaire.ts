@@ -1,7 +1,7 @@
 import { db } from "@/firebase/config";
 import { ParkingPlace, Reservation, UserProfile } from "@/types/parking";
 import { calculateParkingFee } from "@/utils/format";
-import { collection, doc, getDoc, getDocs, query, serverTimestamp, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 export async function approveClientKyc(clientUid: string): Promise<void> {
     const userRef = doc(db, 'users', clientUid);
@@ -67,7 +67,7 @@ export async function validateEntryByQrToken(qrToken: string): Promise<Reservati
     });
 
     await batch.commit();
-    return {...reservation, statut: 'en_cours'};
+    return { ...reservation, statut: 'en_cours' };
 
 }
 
@@ -78,11 +78,11 @@ export async function closeParkingSession(reservation: Reservation): Promise<num
 
     const placeSnap = await getDoc(doc(db, 'places', reservation.id_place));
     const tarifHoraire = placeSnap.exists() ? (placeSnap.data() as ParkingPlace).tarif_horaire : 0;
-    
+
     const montantTotal = calculateParkingFee(reservation.heure_entree_reelle as Timestamp, tarifHoraire);
 
     const batch = writeBatch(db);
-    batch.update(doc(db, 'reservations', reservation.id), { 
+    batch.update(doc(db, 'reservations', reservation.id), {
         statut: 'terminee',
         heure_sortie_reelle: serverTimestamp,
         montant_total: montantTotal
@@ -94,4 +94,56 @@ export async function closeParkingSession(reservation: Reservation): Promise<num
 
     await batch.commit();
     return montantTotal;
+}
+
+export type ParkingPlaceFormData = Pick<ParkingPlace, 'numero' | 'zone' | 'tarif_horaire'>;
+
+export async function addParkingPlace(data: ParkingPlaceFormData): Promise<void> {
+    const cleanNumero = data.numero.trim().toUpperCase();
+    if (!cleanNumero) {
+        throw new Error('Le numéro de place est obligatoire.');
+    }
+    if (!data.tarif_horaire || data.tarif_horaire <= 0) {
+        throw new Error('Le tarif horaire doit être supérieur à 0 Ar.');
+    }
+
+    const existing = await getDocs(
+        query(collection(db, 'places'), where('numero', '==', cleanNumero))
+    );
+    if (!existing.empty) {
+        throw new Error(`La place ${cleanNumero} existe déjà.`);
+    }
+
+    const newPlaceDoc: Omit<ParkingPlace, 'id'> = {
+        numero: cleanNumero,
+        zone: data.zone,
+        tarif_horaire: Number(data.tarif_horaire),
+        statut: 'libre',
+        reservation_active_id: null
+    };
+
+    await addDoc(collection(db, 'places'), newPlaceDoc);
+}
+
+export async function updateParkingPlace(
+    placeId: string,
+    updates: Pick<ParkingPlace, 'zone' | 'tarif_horaire'>
+): Promise<void> {
+    if (!updates.tarif_horaire || updates.tarif_horaire <= 0) {
+        throw new Error('Le tarif horaire doit être supérieur à 0 Ar.');
+    }
+    await updateDoc(doc(db, 'places', placeId), {
+        zone: updates.zone,
+        tarif_horaire: Number(updates.tarif_horaire)
+    });
+}
+
+export async function deleteParkingPlace(place: ParkingPlace): Promise<void> {
+  if (!place.id) return;
+  if (place.statut !== 'libre') {
+    throw new Error(
+      `Impossible de supprimer la place ${place.numero} : elle est actuellement ${place.statut}.`
+    );
+  }
+  await deleteDoc(doc(db, 'places', place.id));
 }
