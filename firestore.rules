@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Fonctions utilitaires
+    // ---------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function roleConnecte() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Gestionnaire ou admin
+    function isPersonnel() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && roleConnecte() in ['gestionnaire', 'admin'];
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && roleConnecte() == 'admin';
+    }
+
+    function configTarification() {
+      return getAfter(/databases/$(database)/documents/config/tarification).data;
+    }
+
+    // Une action tracée (entree_validee_par, encaisse_par, kyc_decide_par)
+    // doit porter le nom de la personne connectée
+    function auteurEstLeConnecte(champ) {
+      return !(champ in changedKeys()) || request.resource.data[champ].uid == request.auth.uid;
+    }
+
+    // Conditions de prix copiées dans la réservation = tarification de la zone
+    function reglesReservationConformes() {
+      let regles = request.resource.data.regles_tarif;
+      let zone = getAfter(placePath(request.resource.data.id_place)).data.zone;
+      let attendues = configTarification().zones[zone];
+      return regles.tarif_horaire == request.resource.data.tarif_horaire
+        && regles.franchise_minutes == attendues.franchise_minutes
+        && regles.plafond_journalier_heures == attendues.plafond_journalier_heures
+        && regles.taux_majoration_depassement == attendues.taux_majoration_depassement
+        && regles.forfait_ticket_perdu == attendues.get('forfait_ticket_perdu', regles.forfait_ticket_perdu);
+    }
+
+    // Le tarif d'une place doit être celui de sa zone, fixé par l'admin
+    function tarifConformeALaZone() {
+      return request.resource.data.zone in configTarification().zones
+        && request.resource.data.tarif_horaire == configTarification().zones[request.resource.data.zone].tarif_horaire;
+    }
+
+    // Champs modifiés par cette écriture
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function reservationPath(id) {
+      return /databases/$(database)/documents/reservations/$(id);
+    }
+
+    function placePath(id) {
+      return /databases/$(database)/documents/places/$(id);
+    }
+
+    function userPath(id) {
+      return /databases/$(database)/documents/users/$(id);
+    }
+
+    // Réservations actives du client (même valeur que MAX_RESERVATIONS_ACTIVES)
+    function activesAvant() {
+      return resource.data.get('reservations_actives', []);
+    }
+
+    function activesApres() {
+      return request.resource.data.get('reservations_actives', []);
+    }
+
+    function ajoutReservationActive() {
+      let ajout = activesApres().removeAll(activesAvant());
+      return ajout.size() == 1
+        && activesApres().size() == activesAvant().size() + 1
+        && activesApres().size() <= 2
+        && getAfter(reservationPath(ajout[0])).data.id_client == request.auth.uid
+        && getAfter(reservationPath(ajout[0])).data.statut == 'reservee';
+    }
+
+    function retraitReservationActive() {
+      let retrait = activesAvant().removeAll(activesApres());
+      return retrait.size() == 1
+        && activesApres().size() == activesAvant().size() - 1
+        && getAfter(reservationPath(retrait[0])).data.statut in ['annulee', 'expiree'];
+    }
+
+    // ---------------------------------------------------------------------
+    // Utilisateurs
+    // ---------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isPersonnel());
+
+      // Inscription : toujours un client, KYC non soumis
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'client'
+        && request.resource.data.kyc_statut == 'non_soumis'
+        && request.resource.data.kyc_document_base64 == null
+        && request.resource.data.kyc_motif_refus == null;
+
+      // Le gestionnaire valide / refuse le KYC.
+      // Le client ne modifie QUE ses infos et l'envoi de sa pièce :
+      // impossible de changer son rôle ou de se valider lui-même.
+      // L'admin modifie tout, sauf son propre rôle.
+      // Le gestionnaire ne touche qu'au KYC et aux réservations actives.
+      allow update: if (isAdmin()
+            && request.resource.data.role in ['client', 'gestionnaire', 'admin']
+            && (request.auth.uid != userId || !('role' in changedKeys())))
+        || (isPersonnel()
+            && changedKeys().hasOnly(['kyc_statut', 'kyc_motif_refus', 'reservations_actives', 'kyc_decide_par', 'kyc_decide_le'])
+            && auteurEstLeConnecte('kyc_decide_par'))
+        || (request.auth.uid == userId
+            && changedKeys().hasOnly([
+                 'nom_complet', 'telephone', 'plaque_defaut', 'fcmToken',
+                 'kyc_document_base64', 'kyc_statut', 'kyc_motif_refus',
+                 'reservations_actives'
+               ])
+            && (!('reservations_actives' in changedKeys())
+                || ajoutReservationActive()
+                || retraitReservationActive())
+            && (!('kyc_statut' in changedKeys())
+                || (request.resource.data.kyc_statut == 'en_attente'
+                    && existsAfter(/databases/$(database)/documents/kyc_documents/$(userId))))
+            && (!('kyc_document_base64' in changedKeys())
+                || request.resource.data.kyc_document_base64 == null)
+            && (!('kyc_motif_refus' in changedKeys())
+                || request.resource.data.kyc_motif_refus == null));
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------------
+    // Pièces d'identité (séparées du profil pour ne pas l'alourdir)
+    // ---------------------------------------------------------------------
+    match /kyc_documents/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isPersonnel());
+
+      // Le client envoie / remplace sa photo tant qu'il n'est pas validé
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.image_base64 is string
+        && request.resource.data.image_base64.size() < 400000
+        && get(/databases/$(database)/documents/users/$(userId)).data.kyc_statut != 'valide';
+
+      allow delete: if isPersonnel();
+    }
+
+    // ---------------------------------------------------------------------
+    // Configuration (tarification par zone)
+    // ---------------------------------------------------------------------
+    match /config/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------------
+    // Places
+    // ---------------------------------------------------------------------
+    match /places/{placeId} {
+      allow read: if isSignedIn();
+
+      // Seul l'admin crée, supprime ou change la zone / le numéro d'une place.
+      // Le gestionnaire ne change que le statut (entrée / sortie).
+      allow create: if isAdmin() && tarifConformeALaZone();
+      allow delete: if isAdmin();
+
+      // Le client ne touche qu'au statut, et seulement :
+      //  - pour réserver une place libre avec SA réservation (même transaction)
+      //  - pour libérer une place en annulant / expirant SA réservation (même transaction)
+      allow update: if (isAdmin()
+            && (!changedKeys().hasAny(['zone', 'tarif_horaire']) || tarifConformeALaZone()))
+        || (isPersonnel()
+            && changedKeys().hasOnly(['statut', 'reservation_active_id']))
+        || (isSignedIn()
+            && changedKeys().hasOnly(['statut', 'reservation_active_id'])
+            && (
+              (resource.data.statut == 'libre'
+                && request.resource.data.statut == 'reservee'
+                && getAfter(reservationPath(request.resource.data.reservation_active_id)).data.id_client == request.auth.uid
+                && getAfter(reservationPath(request.resource.data.reservation_active_id)).data.id_place == placeId)
+              ||
+              (resource.data.statut == 'reservee'
+                && request.resource.data.statut == 'libre'
+                && request.resource.data.reservation_active_id == null
+                && get(reservationPath(resource.data.reservation_active_id)).data.id_client == request.auth.uid
+                && getAfter(reservationPath(resource.data.reservation_active_id)).data.statut in ['annulee', 'expiree'])
+            ));
+    }
+
+    // ---------------------------------------------------------------------
+    // Réservations
+    // ---------------------------------------------------------------------
+    match /reservations/{resId} {
+      allow read: if isSignedIn() && (resource.data.id_client == request.auth.uid || isPersonnel());
+
+      // Entrée sans réservation par le gestionnaire, ou réservation par le client
+      // (en même temps que le blocage de la place)
+      allow create: if (isPersonnel()
+            && request.resource.data.entree_validee_par.uid == request.auth.uid)
+        || (isSignedIn()
+            && request.resource.data.id_client == request.auth.uid
+            && request.resource.data.statut == 'reservee'
+            && request.resource.data.heure_entree_reelle == null
+            && request.resource.data.heure_sortie_reelle == null
+            && request.resource.data.montant_total == 0
+            && request.resource.data.duree_prevue_heures is number
+            && request.resource.data.duree_prevue_heures > 0
+            // Pas plus de 24 h à l'avance (même valeur que RESERVATION_MAX_AVANCE_H)
+            && request.resource.data.date_debut_prevue is timestamp
+            && request.resource.data.date_debut_prevue <= request.time + duration.value(24, 'h') + duration.value(5, 'm')
+            && request.resource.data.date_debut_prevue >= request.time - duration.value(10, 'm')
+            && getAfter(placePath(request.resource.data.id_place)).data.reservation_active_id == resId
+            && request.resource.data.tarif_horaire == getAfter(placePath(request.resource.data.id_place)).data.tarif_horaire
+            && resId in getAfter(userPath(request.auth.uid)).data.get('reservations_actives', [])
+            && reglesReservationConformes());
+
+      // Le gestionnaire gère entrée / sortie / expiration, en son nom.
+      // Une session terminée n'est plus modifiable (caisse).
+      // Le client peut seulement :
+      //  - annuler une réservation pas encore commencée ;
+      //  - l'expirer si le délai d'entrée est dépassé (30 min, comme ENTREE_RETARD_MIN).
+      allow update: if (isPersonnel()
+            && resource.data.statut != 'terminee'
+            && auteurEstLeConnecte('entree_validee_par')
+            && auteurEstLeConnecte('encaisse_par'))
+        || (resource.data.id_client == request.auth.uid
+            && resource.data.statut == 'reservee'
+            && changedKeys().hasOnly(['statut'])
+            && (request.resource.data.statut == 'annulee'
+                || (request.resource.data.statut == 'expiree'
+                    && request.time > resource.data.date_debut_prevue + duration.value(30, 'm'))));
+
+      allow delete: if false;
+    }
+  }
+}
