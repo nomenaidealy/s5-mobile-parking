@@ -2,16 +2,16 @@
     <ion-page>
         <ion-header>
             <ion-toolbar color="primary">
-                <ion-title>Clients & Vérification KYC</ion-title>
-                <ion-buttons slot="end" v-if="pendingCount > 0">
-                    <ion-badge color="warning" style="margin-right: 12px; padding: 6px 10px;">
-                        {{ pendingCount }} à vérifier
-                    </ion-badge>
+                <ion-title>Clients</ion-title>
+                <ion-buttons slot="end">
+                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
+                        <ion-icon slot="icon-only" :icon="logOutOutline" />
+                    </ion-button>
                 </ion-buttons>
             </ion-toolbar>
 
             <ion-toolbar>
-                <ion-searchbar v-model="searchQuery" placeholder="Rechercher par nom, plaque ou email..."
+                <ion-searchbar v-model="searchQuery" placeholder="Nom, plaque ou e-mail"
                     :debounce="150" />
             </ion-toolbar>
 
@@ -33,28 +33,26 @@
             </ion-toolbar>
         </ion-header>
 
-        <ion-content class="ion-padding-vertical">
-            <div v-if="loading" class="ion-text-center ion-padding">
+        <ion-content class="ion-padding">
+            <div v-if="loading" class="vide">
                 <ion-spinner name="crescent" />
-                <p>Chargement des clients...</p>
             </div>
 
-            <ion-list v-else-if="filteredClients.length > 0" lines="full">
+            <ion-list v-else-if="filteredClients.length > 0" lines="full" class="carte">
                 <ion-item v-for="client in filteredClients" :key="client.uid" button detail
                     @click="openClientDetail(client.uid)">
                     <ion-icon :icon="personCircleOutline" slot="start" size="large" color="primary" />
                     <ion-label>
                         <h2><strong>{{ client.nom_complet }}</strong></h2>
-                        <p>Plaque : <strong>{{ client.plaque_defaut || 'Non renseignée' }}</strong></p>
-                        <p>{{ client.telephone }} • {{ client.email }}</p>
+                        <p>{{ client.plaque_defaut || '—' }} · {{ client.email }}</p>
                     </ion-label>
                     <kyc-status-badge slot="end" :statut="client.kyc_statut" />
                 </ion-item>
             </ion-list>
 
-            <div v-else class="ion-text-center ion-padding" style="margin-top: 40px; color: var(--ion-color-medium);">
-                <ion-icon :icon="peopleOutline" style="font-size: 48px;" />
-                <p>Aucun client trouvé pour ce filtre.</p>
+            <div v-else class="vide">
+                <ion-icon :icon="peopleOutline" />
+                <p>Aucun client.</p>
             </div>
         </ion-content>
     </ion-page>
@@ -64,10 +62,11 @@
 import { ref, computed, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBadge, IonSearchbar,
+    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonSearchbar,
     IonSegment, IonSegmentButton, IonLabel, IonContent, IonList, IonItem, IonIcon, IonSpinner
 } from '@ionic/vue';
-import { personCircleOutline, peopleOutline } from 'ionicons/icons';
+import { personCircleOutline, peopleOutline, logOutOutline } from 'ionicons/icons';
+import { deconnecterUtilisateur } from '@/services/authService';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import type { UserProfile } from '@/types/parking';
@@ -114,6 +113,11 @@ const filteredClients = computed(() => {
         return matchesStatus && matchesSearch;
     });
 });
+
+async function seDeconnecter() {
+    await deconnecterUtilisateur();
+    router.replace('/login');
+}
 
 function openClientDetail(uid: string) {
     router.push(`/gestionnaire/client/${uid}`);

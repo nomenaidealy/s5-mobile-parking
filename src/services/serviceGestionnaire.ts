@@ -1,14 +1,30 @@
-import { db } from "@/firebase/config";
-import { PLACE_ZONES, type ParkingPlace, type PlaceZone, type Reservation, type UserProfile } from "@/types/parking";
-import { calculateParkingFee, formatDateTime } from "@/utils/format";
+import { auth, db } from "@/firebase/config";
+import { PLACE_ZONES, type ModePaiement, type ParkingPlace, type PlaceZone, type Intervenant, type Reservation, type UserProfile } from "@/types/parking";
+import { formatDateTime } from "@/utils/format";
+import { calculerTarif, reglesAvecTarif, reglesDeSession, reglesDeZone, type DetailTarif } from "@/utils/tarification";
+import { lireTarification, tarifDeZone } from "@/services/tarificationService";
 import { debutFenetreEntree, finFenetreEntree } from "@/config/reglesParking";
-import { addDoc, collection, deleteDoc, doc, getDocs, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
+import { addDoc, arrayRemove, collection, deleteDoc, doc, getDocs, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
+
+/** Gestionnaire connecté, enregistré sur chaque action (les règles vérifient que c'est bien lui). */
+function intervenantActuel(): Intervenant {
+    const utilisateur = auth.currentUser;
+    if (!utilisateur) {
+        throw new Error('Vous devez être connecté.');
+    }
+    return {
+        uid: utilisateur.uid,
+        nom: utilisateur.displayName || utilisateur.email || utilisateur.uid
+    };
+}
 
 export async function approveClientKyc(clientUid: string): Promise<void> {
     const userRef = doc(db, 'users', clientUid);
     await updateDoc(userRef, {
         kyc_statut: 'valide',
-        kyc_motif_refus: null
+        kyc_motif_refus: null,
+        kyc_decide_par: intervenantActuel(),
+        kyc_decide_le: Timestamp.now()
     })
 }
 
@@ -16,12 +32,14 @@ export async function rejectClientKyc(clientUid: string, motif: string): Promise
     const userRef = doc(db, 'users', clientUid);
     await updateDoc(userRef, {
         kyc_statut: 'refuse',
-        kyc_motif_refus: motif.trim() || 'Document non conforme'
+        kyc_motif_refus: motif.trim() || 'Document non conforme',
+        kyc_decide_par: intervenantActuel(),
+        kyc_decide_le: Timestamp.now()
     })
 }
 
 /** Contrôles communs avant d'accepter une entrée (statut + horaire). */
-function verifierReservationPourEntree(reservation: Reservation): void {
+export function verifierReservationPourEntree(reservation: Reservation): void {
     if (reservation.statut === 'en_cours') {
         throw new Error(`Le véhicule ${reservation.plaque_vehicule} est déjà garé sur la place ${reservation.place_numero}`);
     }
@@ -38,14 +56,14 @@ function verifierReservationPourEntree(reservation: Reservation): void {
     }
 }
 
-/**
- * Étape 1 du scan : retrouve la réservation du QR Code et vérifie qu'elle est utilisable.
- * N'écrit rien : le gestionnaire doit ensuite confirmer la plaque du véhicule.
- */
+/** Retrouve la réservation (ou le ticket) d'un QR Code, quel que soit son statut. N'écrit rien. */
 export async function trouverReservationParQr(qrToken: string): Promise<Reservation> {
-    const cleanToken = qrToken.trim();
+    let cleanToken = qrToken.trim();
     if (!cleanToken) {
         throw new Error('QR Code vide ou invalide');
+    }
+    if (/^t-/i.test(cleanToken)) {
+        cleanToken = cleanToken.toUpperCase();
     }
 
     const snap = await getDocs(query(collection(db, 'reservations'), where('qr_token', '==', cleanToken)));
@@ -53,9 +71,7 @@ export async function trouverReservationParQr(qrToken: string): Promise<Reservat
         throw new Error('Aucune réservation ne correspond au QR Code soumis');
     }
 
-    const reservation = { id: snap.docs[0].id, ...snap.docs[0].data() } as Reservation;
-    verifierReservationPourEntree(reservation);
-    return reservation;
+    return { id: snap.docs[0].id, ...snap.docs[0].data() } as Reservation;
 }
 
 /**
@@ -64,6 +80,7 @@ export async function trouverReservationParQr(qrToken: string): Promise<Reservat
  */
 export async function validerEntree(reservationId: string): Promise<Reservation> {
     const resRef = doc(db, 'reservations', reservationId);
+    const gestionnaire = intervenantActuel();
 
     return runTransaction(db, async (tx) => {
         const resSnap = await tx.get(resRef);
@@ -74,6 +91,9 @@ export async function validerEntree(reservationId: string): Promise<Reservation>
         verifierReservationPourEntree(reservation);
 
         // Vérifier le KYC du client
+        if (!reservation.id_client) {
+            throw new Error('Réservation sans client associé');
+        }
         const clientSnap = await tx.get(doc(db, 'users', reservation.id_client));
         if (!clientSnap.exists()) {
             throw new Error('Client introuvable');
@@ -89,7 +109,9 @@ export async function validerEntree(reservationId: string): Promise<Reservation>
         if (!placeSnap.exists()) {
             throw new Error(`La place ${reservation.place_numero} n'existe plus`);
         }
-        const tarif = reservation.tarif_horaire ?? (placeSnap.data() as ParkingPlace).tarif_horaire;
+        const place = placeSnap.data() as ParkingPlace;
+        const tarification = await lireTarification(tx);
+        const regles = reglesDeSession(reservation, place, tarification.zones);
 
         // Entrée et sortie sont horodatées avec la même horloge (celle du terminal
         // du gestionnaire) pour que le calcul de la durée soit cohérent.
@@ -98,26 +120,40 @@ export async function validerEntree(reservationId: string): Promise<Reservation>
         tx.update(resRef, {
             statut: 'en_cours',
             heure_entree_reelle: heureEntree,
-            tarif_horaire: tarif
+            tarif_horaire: regles.tarif_horaire,
+            regles_tarif: regles,
+            entree_validee_par: gestionnaire
         });
         tx.update(placeRef, {
             statut: 'occupee',
             reservation_active_id: reservation.id!
         });
 
-        return { ...reservation, statut: 'en_cours', heure_entree_reelle: heureEntree, tarif_horaire: tarif } as Reservation;
+        return {
+            ...reservation,
+            statut: 'en_cours',
+            heure_entree_reelle: heureEntree,
+            tarif_horaire: regles.tarif_horaire,
+            regles_tarif: regles,
+            entree_validee_par: gestionnaire
+        } as Reservation;
     });
 }
 
-export async function closeParkingSession(reservation: Reservation): Promise<number> {
+/** ticketPerdu : uniquement pour un véhicule entré sans réservation (le forfait s'ajoute). */
+export async function closeParkingSession(
+    reservation: Reservation,
+    modePaiement: ModePaiement,
+    ticketPerdu = false
+): Promise<DetailTarif> {
     if (!reservation.id) {
         throw new Error('Réservation invalide');
     }
+    const gestionnaire = intervenantActuel();
     const resRef = doc(db, 'reservations', reservation.id);
     const placeRef = doc(db, 'places', reservation.id_place);
 
     return runTransaction(db, async (tx) => {
-        // Relire la réservation : évite une double clôture
         const resSnap = await tx.get(resRef);
         if (!resSnap.exists()) {
             throw new Error('Réservation introuvable');
@@ -128,16 +164,29 @@ export async function closeParkingSession(reservation: Reservation): Promise<num
         }
 
         const placeSnap = await tx.get(placeRef);
-        const tarifHoraire =
-            actuelle.tarif_horaire ?? (placeSnap.exists() ? (placeSnap.data() as ParkingPlace).tarif_horaire : 0);
+        const place = placeSnap.exists() ? (placeSnap.data() as ParkingPlace) : null;
+        const tarification = await lireTarification(tx);
+        const regles = reglesDeSession(actuelle, place, tarification.zones);
 
         const heureSortie = Timestamp.now();
-        const montantTotal = calculateParkingFee(actuelle.heure_entree_reelle, tarifHoraire, heureSortie.toMillis());
+        const detail = calculerTarif(
+            actuelle.heure_entree_reelle.toMillis(),
+            heureSortie.toMillis(),
+            regles,
+            actuelle.duree_prevue_heures,
+            ticketPerdu && !actuelle.id_client
+        );
 
         tx.update(resRef, {
             statut: 'terminee',
             heure_sortie_reelle: heureSortie,
-            montant_total: montantTotal
+            montant_total: detail.montant_total,
+            heures_facturees: detail.heures_facturees,
+            majoration: detail.majoration,
+            ticket_perdu: detail.forfait_ticket_perdu > 0,
+            forfait_ticket_perdu: detail.forfait_ticket_perdu,
+            mode_paiement: detail.montant_total > 0 ? modePaiement : null,
+            encaisse_par: gestionnaire
         });
         if (placeSnap.exists()) {
             tx.update(placeRef, {
@@ -145,71 +194,76 @@ export async function closeParkingSession(reservation: Reservation): Promise<num
                 reservation_active_id: null
             });
         }
+        if (actuelle.id_client) {
+            tx.update(doc(db, 'users', actuelle.id_client), { reservations_actives: arrayRemove(reservation.id) });
+        }
 
-        return montantTotal;
+        return detail;
     });
 }
 
-export type ParkingPlaceFormData = Pick<ParkingPlace, 'numero' | 'zone' | 'tarif_horaire'>;
+const ALPHABET_TICKET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-export async function addParkingPlace(data: ParkingPlaceFormData): Promise<void> {
-    const cleanNumero = data.numero.trim().toUpperCase();
-    if (!cleanNumero) {
-        throw new Error('Le numéro de place est obligatoire.');
+function genererCodeTicket(): string {
+    let code = 'T-';
+    for (let i = 0; i < 6; i++) {
+        const position = Math.floor(Math.random() * ALPHABET_TICKET.length);
+        code += ALPHABET_TICKET[position];
     }
-    if (!data.tarif_horaire || data.tarif_horaire <= 0) {
-        throw new Error('Le tarif horaire doit être supérieur à 0 Ar.');
-    }
-
-    const existing = await getDocs(
-        query(collection(db, 'places'), where('numero', '==', cleanNumero))
-    );
-    if (!existing.empty) {
-        throw new Error(`La place ${cleanNumero} existe déjà.`);
-    }
-
-    const newPlaceDoc: Omit<ParkingPlace, 'id'> = {
-        numero: cleanNumero,
-        zone: data.zone,
-        tarif_horaire: Number(data.tarif_horaire),
-        statut: 'libre',
-        reservation_active_id: null
-    };
-
-    await addDoc(collection(db, 'places'), newPlaceDoc);
+    return code;
 }
 
-/** "sous sol", "EXTERIEUR"... -> zone officielle, ou null si inconnue */
-function normaliserZone(saisie: string): PlaceZone | null {
-    const simplifier = (t: string) =>
-        t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s-]/g, '').toLowerCase();
-    const cible = simplifier(saisie ?? '');
-    return PLACE_ZONES.find((z) => simplifier(z) === cible) ?? null;
+export interface TicketEntree {
+    reservationId: string;
+    code: string;
 }
 
-export async function updateParkingPlace(
-    placeId: string,
-    updates: Pick<ParkingPlace, 'zone' | 'tarif_horaire'>
-): Promise<void> {
-    if (!updates.tarif_horaire || updates.tarif_horaire <= 0) {
-        throw new Error('Le tarif horaire doit être supérieur à 0 Ar.');
+export async function enregistrerEntreeSansReservation(placeId: string, plaque: string, nomClient: string): Promise<TicketEntree> {
+    const plaqueNormalisee = plaque.trim().toUpperCase();
+    if (!plaqueNormalisee) {
+        throw new Error("La plaque d'immatriculation est obligatoire.");
     }
-    const zone = normaliserZone(updates.zone);
-    if (!zone) {
-        throw new Error(`Zone inconnue. Zones possibles : ${PLACE_ZONES.join(', ')}.`);
-    }
-    await updateDoc(doc(db, 'places', placeId), {
-        zone,
-        tarif_horaire: Number(updates.tarif_horaire)
+
+    const placeRef = doc(db, 'places', placeId);
+    const resRef = doc(collection(db, 'reservations'));
+    const code = genererCodeTicket();
+    const gestionnaire = intervenantActuel();
+
+    await runTransaction(db, async (tx) => {
+        const placeSnap = await tx.get(placeRef);
+        if (!placeSnap.exists()) {
+            throw new Error("Cette place n'existe plus.");
+        }
+        const place = placeSnap.data() as ParkingPlace;
+        if (place.statut !== 'libre') {
+            throw new Error(`La place ${place.numero} n'est plus libre.`);
+        }
+        const tarification = await lireTarification(tx);
+        const regles = reglesAvecTarif(reglesDeZone(tarification.zones, place.zone), place.tarif_horaire);
+
+        const maintenant = Timestamp.now();
+        const reservation: Omit<Reservation, 'id'> = {
+            id_client: null,
+            client_nom: nomClient.trim() || 'Sans réservation',
+            client_kyc_statut: 'non_soumis',
+            id_place: placeId,
+            place_numero: place.numero,
+            plaque_vehicule: plaqueNormalisee,
+            qr_token: code,
+            statut: 'en_cours',
+            date_debut_prevue: maintenant,
+            duree_prevue_heures: 0,
+            tarif_horaire: place.tarif_horaire,
+            regles_tarif: regles,
+            entree_validee_par: gestionnaire,
+            heure_entree_reelle: maintenant,
+            heure_sortie_reelle: null,
+            montant_total: 0,
+            createdAt: maintenant
+        };
+        tx.set(resRef, reservation);
+        tx.update(placeRef, { statut: 'occupee', reservation_active_id: resRef.id });
     });
-}
 
-export async function deleteParkingPlace(place: ParkingPlace): Promise<void> {
-  if (!place.id) return;
-  if (place.statut !== 'libre') {
-    throw new Error(
-      `Impossible de supprimer la place ${place.numero} : elle est actuellement ${place.statut}.`
-    );
-  }
-  await deleteDoc(doc(db, 'places', place.id));
+    return { reservationId: resRef.id, code };
 }

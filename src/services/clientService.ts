@@ -1,8 +1,10 @@
 // src/services/clientService.ts
-import { collection, doc, runTransaction, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collection, doc, runTransaction, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/firebase/config";
 import type { KycDocument, ParkingPlace, Reservation, UserProfile } from "@/types/parking";
-import { estExpiree, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
+import { estExpiree, MAX_RESERVATIONS_ACTIVES, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
+import { lireTarification } from "@/services/tarificationService";
+import { reglesAvecTarif, reglesDeZone } from "@/utils/tarification";
 
 /**
  * Enregistre la photo de la pièce d'identité dans kyc_documents/{uid} (document séparé,
@@ -61,6 +63,7 @@ export async function reserverPlace(
   }
 
   const placeRef = doc(db, "places", placeId);
+  const userRef = doc(db, "users", profil.uid);
   const resRef = doc(collection(db, "reservations")); // génère un nouvel id
 
   await runTransaction(db, async (tx) => {
@@ -69,6 +72,14 @@ export async function reserverPlace(
     if (!snap.exists()) throw new Error("PLACE_INTROUVABLE");
     const place = snap.data() as ParkingPlace;
     if (place.statut !== "libre") throw new Error("PLACE_DEJA_PRISE");
+
+    const userSnap = await tx.get(userRef);
+    const actives = (userSnap.data() as UserProfile | undefined)?.reservations_actives ?? [];
+    if (actives.length >= MAX_RESERVATIONS_ACTIVES) throw new Error("LIMITE_RESERVATIONS");
+
+    const tarification = await lireTarification(tx);
+    if (!tarification.existe) throw new Error("TARIFICATION_ABSENTE");
+    const regles = reglesAvecTarif(reglesDeZone(tarification.zones, place.zone), place.tarif_horaire);
 
     // 2. Créer la réservation
     const reservation: Omit<Reservation, "id"> = {
@@ -82,13 +93,15 @@ export async function reserverPlace(
       statut: "reservee",
       date_debut_prevue: Timestamp.fromDate(dateArrivee),
       duree_prevue_heures: dureeHeures,
-      tarif_horaire: place.tarif_horaire, // le prix affiché au client est celui qu'il paiera
+      tarif_horaire: place.tarif_horaire,
+      regles_tarif: regles, // le client paiera selon les conditions affichées au moment de réserver
       heure_entree_reelle: null,
       heure_sortie_reelle: null,
       montant_total: 0,
       createdAt: Timestamp.now(),
     };
     tx.set(resRef, reservation);
+    tx.update(userRef, { reservations_actives: arrayUnion(resRef.id) });
 
     // 3. Bloquer la place
     tx.update(placeRef, { statut: "reservee", reservation_active_id: resRef.id });
@@ -117,6 +130,9 @@ export async function annulerReservation(reservationId: string): Promise<void> {
       statut: "libre",
       reservation_active_id: null,
     });
+    if (reservation.id_client) {
+      tx.update(doc(db, "users", reservation.id_client), { reservations_actives: arrayRemove(reservationId) });
+    }
   });
 }
 
@@ -133,6 +149,9 @@ export async function expirerReservation(reservationId: string): Promise<boolean
     const placeSnap = await tx.get(placeRef);
 
     tx.update(resRef, { statut: "expiree" });
+    if (reservation.id_client) {
+      tx.update(doc(db, "users", reservation.id_client), { reservations_actives: arrayRemove(reservationId) });
+    }
     if (placeSnap.exists() && (placeSnap.data() as ParkingPlace).reservation_active_id === reservationId) {
       tx.update(placeRef, { statut: "libre", reservation_active_id: null });
     }

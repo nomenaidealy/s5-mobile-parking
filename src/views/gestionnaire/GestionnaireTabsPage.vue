@@ -10,7 +10,7 @@
 
                 <ion-tab-button tab="scanner" href="/gestionnaire/tabs/scanner">
                     <ion-icon :icon="qrCodeOutline" />
-                    <ion-label>Scanner QR</ion-label>
+                    <ion-label>Scanner</ion-label>
                 </ion-tab-button>
 
                 <ion-tab-button tab="clients" href="/gestionnaire/tabs/clients">
@@ -20,10 +20,9 @@
                         {{ pendingKycCount }}
                     </ion-badge>
                 </ion-tab-button>
-
-                <ion-tab-button tab="places" href="/gestionnaire/tabs/places">
-                    <ion-icon :icon="gridOutline" />
-                    <ion-label>Places</ion-label>
+                <ion-tab-button tab="historique" href="/gestionnaire/tabs/historique">
+                    <ion-icon :icon="receiptOutline" />
+                    <ion-label>Historique</ion-label>
                 </ion-tab-button>
             </ion-tab-bar>
         </ion-tabs>
@@ -31,9 +30,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue';
+import { ref } from 'vue';
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge } from '@ionic/vue';
-import { carOutline, qrCodeOutline, peopleOutline, gridOutline } from 'ionicons/icons';
+import { carOutline, qrCodeOutline, peopleOutline, receiptOutline } from 'ionicons/icons';
 import { useGestionnaireNotifications } from '@/composables/useGestionnaireNotifs';
 import { useExpirationAuto } from '@/composables/useExpirationAuto';
 

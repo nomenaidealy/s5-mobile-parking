@@ -1,2 +1,66 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+/* Mobile Park : style unique bleu nuit, sans dégradé */
+
+:root {
+    --ion-color-primary: #1b2a4a;
+    --ion-color-primary-rgb: 27, 42, 74;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #182541;
+    --ion-color-primary-tint: #323f5c;
+
+    --ion-color-success: #1f9d55;
+    --ion-color-success-rgb: 31, 157, 85;
+    --ion-color-success-contrast: #ffffff;
+    --ion-color-success-contrast-rgb: 255, 255, 255;
+    --ion-color-success-shade: #1b8a4b;
+    --ion-color-success-tint: #35a766;
+
+    --ion-color-warning: #d97706;
+    --ion-color-warning-rgb: 217, 119, 6;
+    --ion-color-warning-contrast: #ffffff;
+    --ion-color-warning-contrast-rgb: 255, 255, 255;
+    --ion-color-warning-shade: #bf6905;
+    --ion-color-warning-tint: #dd851f;
+
+    --ion-color-danger: #dc2626;
+    --ion-color-danger-rgb: 220, 38, 38;
+    --ion-color-danger-contrast: #ffffff;
+    --ion-color-danger-contrast-rgb: 255, 255, 255;
+    --ion-color-danger-shade: #c22121;
+    --ion-color-danger-tint: #e03c3c;
+
+    --ion-background-color: #f4f6fa;
+    --ion-background-color-rgb: 244, 246, 250;
+    --ion-toolbar-background: #ffffff;
+    --ion-item-background: #ffffff;
+    --ion-card-background: #ffffff;
+    --ion-tab-bar-background: #ffffff;
+    --ion-tab-bar-color-selected: #1b2a4a;
+
+    --carte-fond: #ffffff;
+    --carte-bordure: #e2e6ee;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root,
+    :root.md,
+    :root.ios {
+        --ion-color-primary: #8fa6d6;
+        --ion-color-primary-rgb: 143, 166, 214;
+        --ion-color-primary-contrast: #0f1726;
+        --ion-color-primary-contrast-rgb: 15, 23, 38;
+        --ion-color-primary-shade: #7e92bc;
+        --ion-color-primary-tint: #9aafda;
+
+        --ion-background-color: #0f1726;
+        --ion-background-color-rgb: 15, 23, 38;
+        --ion-toolbar-background: #16213a;
+        --ion-item-background: #16213a;
+        --ion-card-background: #16213a;
+        --ion-tab-bar-background: #16213a;
+        --ion-tab-bar-color-selected: #8fa6d6;
+
+        --carte-fond: #16213a;
+        --carte-bordure: #26334f;
+    }
+}

@@ -8,7 +8,11 @@ import QrScannerPage from '@/views/gestionnaire/QrScannerPage.vue';
 import ClientsListPage from '@/views/gestionnaire/ClientsListPage.vue';
 import ClientDetailPage from '@/views/gestionnaire/ClientDetailPage.vue';
 import SessionDetailPage from '@/views/gestionnaire/SessionDetailPage.vue';
-import PlaceManagementPage from '@/views/gestionnaire/PlaceManagementPage.vue';
+import PlaceManagementPage from '@/views/admin/PlaceManagementPage.vue';
+import HistoriquePage from '@/views/gestionnaire/HistoriquePage.vue';
+import AdminTabsPage from '@/views/admin/AdminTabsPage.vue';
+import TarificationPage from '@/views/admin/TarificationPage.vue';
+import EquipePage from '@/views/admin/EquipePage.vue';
 
 const routes: Array<RouteRecordRaw> = [
   // "/" -> /login ; si on est déjà connecté, le guard redirige vers l'espace du rôle
@@ -20,7 +24,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/client',
     component: () => import('@/views/client/ClientTabsPage.vue'),
-    meta: { role: 'client' },
+    meta: { roles: ['client'] },
     children: [
       { path: '', redirect: '/client/places' },
       { path: 'places', component: () => import('@/views/client/ExplorePlacesPage.vue') },
@@ -32,12 +36,12 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/client/reserver/:placeId',
     component: () => import('@/views/client/ReservationFormPage.vue'),
-    meta: { role: 'client' },
+    meta: { roles: ['client'] },
   },
   {
     path: '/client/reservation/:id',
     component: () => import('@/views/client/ReservationDetailPage.vue'),
-    meta: { role: 'client' },
+    meta: { roles: ['client'] },
   },
 
   // ===== ESPACE GESTIONNAIRE =====
@@ -45,24 +49,39 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/gestionnaire/tabs/',
     component: GestionnaireTabsPage,
-    meta: { role: 'gestionnaire' },
+    meta: { roles: ['gestionnaire'] },
     children: [
       { path: '', redirect: '/gestionnaire/tabs/vehicules' },
       { path: 'vehicules', component: ActiveVehiclesPage },
       { path: 'scanner', component: QrScannerPage },
       { path: 'clients', component: ClientsListPage },
-      { path: 'places', component: PlaceManagementPage },
+      { path: 'historique', component: HistoriquePage },
     ],
   },
   {
     path: '/gestionnaire/client/:uid',
     component: ClientDetailPage,
-    meta: { role: 'gestionnaire' },
+    meta: { roles: ['gestionnaire'] },
   },
   {
     path: '/gestionnaire/session/:id',
     component: SessionDetailPage,
-    meta: { role: 'gestionnaire' },
+    meta: { roles: ['gestionnaire'] },
+  },
+
+  // ===== ESPACE ADMIN =====
+  { path: '/admin', redirect: '/admin/tabs/tarification' },
+  {
+    path: '/admin/tabs/',
+    component: AdminTabsPage,
+    meta: { roles: ['admin'] },
+    children: [
+      { path: '', redirect: '/admin/tabs/tarification' },
+      { path: 'tarification', component: TarificationPage },
+      { path: 'places', component: PlaceManagementPage },
+      { path: 'equipe', component: EquipePage },
+      { path: 'historique', component: HistoriquePage },
+    ],
   },
 
   // Toute URL inconnue => accueil (le guard choisit l'espace)
@@ -76,7 +95,13 @@ const router = createRouter({
 
 // Où envoyer un utilisateur connecté selon son rôle
 function accueilSelonRole(role: string | null): string {
-  return role === 'gestionnaire' ? '/gestionnaire/tabs/vehicules' : '/client/places';
+  if (role === 'admin') {
+    return '/admin/tabs/tarification';
+  }
+  if (role === 'gestionnaire') {
+    return '/gestionnaire/tabs/vehicules';
+  }
+  return '/client/places';
 }
 
 // ===== GUARD : exécuté avant CHAQUE changement de page =====
@@ -95,8 +120,11 @@ router.beforeEach(async (to) => {
   }
 
   // 3. Connecté mais mauvais espace (ex : un client qui tape /gestionnaire)
-  const roleRequis = to.matched.find((r) => r.meta.role)?.meta.role;
-  if (roleRequis && roleRequis !== role.value) {
+  const autorise = to.matched.every((r) => {
+    const roles = r.meta.roles as string[] | undefined;
+    return !roles || roles.includes(role.value!);
+  });
+  if (!autorise) {
     return accueilSelonRole(role.value);
   }
 
