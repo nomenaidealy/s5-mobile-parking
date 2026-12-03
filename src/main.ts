@@ -20,25 +20,27 @@ import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 
+import { defineCustomElements } from "@ionic/pwa-elements/loader";
+
+
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import '@ionic/vue/css/palettes/dark.always.css'; */
+/* @import '@ionic/vue/css/palettes/dark.class.css'; */
+import '@ionic/vue/css/palettes/dark.system.css';
+
 /* Theme variables */
 import './theme/variables.css';
 
-import { onAuthStateChanged, signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/firebase/config';
+defineCustomElements(window);
 
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    signInWithEmailAndPassword(auth, 'admin@mobilepark.com', 'admin@mblpark')
-      .then(() => console.log('Connecté en tant que gestionnaire : admin@mobilepark.com'))
-      .catch((err) => console.error('Erreur auth test:', err));
-  } else {
-    console.log('Session déjà active :', user.email);
-  }
-});
-
-const app = createApp(App)
-  .use(IonicVue)
-  .use(router);
+const app = createApp(App).use(IonicVue).use(router);
 
 router.isReady().then(() => {
   app.mount('#app');

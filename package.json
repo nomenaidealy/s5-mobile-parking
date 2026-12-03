@@ -23,6 +23,7 @@
     "@capacitor/camera": "^9.0.0",
     "@capacitor/core": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
+    "@ionic/pwa-elements": "^3.4.0",
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
     "firebase": "^13.4.0",

@@ -1,28 +1,52 @@
 <template>
-    <ion-badge :color="badgeConfig.color">
-        {{ badgeConfig.label }}
-    </ion-badge>
+  <ion-badge :color="infos.couleur" class="badge-kyc">
+    <ion-icon :icon="infos.icone" class="icone" />
+    {{ infos.texte }}
+  </ion-badge>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { IonBadge } from '@ionic/vue';
-import type { KycStatut } from '@/types/parking';
+import { computed } from "vue";
+import { IonBadge, IonIcon } from "@ionic/vue";
+import {
+  ellipseOutline,
+  timeOutline,
+  checkmarkCircle,
+  closeCircle,
+  helpCircleOutline,
+} from "ionicons/icons";
+import type { KycStatut } from "@/types/parking";
+
 
 const props = defineProps<{
-    statut: KycStatut;
+  statut: KycStatut | null | undefined;
 }>();
 
-const badgeConfig = computed(() => {
-    switch (props.statut) {
-        case 'valide':
-            return { color: 'success', label: 'Vérifié' };
-        case 'en_attente':
-            return { color: 'warning', label: 'En attente' };
-        case 'refuse':
-            return { color: 'danger', label: 'Refusé' };
-        default:
-            return { color: 'medium', label: 'Non soumis' };
-    }
-});
+
+const correspondance: Record<KycStatut, { texte: string; couleur: string; icone: string }> = {
+  non_soumis: { texte: "Non soumis", couleur: "medium", icone: ellipseOutline },
+  en_attente: { texte: "En attente", couleur: "warning", icone: timeOutline },
+  valide: { texte: "Vérifié", couleur: "success", icone: checkmarkCircle },
+  refuse: { texte: "Refusé", couleur: "danger", icone: closeCircle },
+};
+
+
+const parDefaut = { texte: "Inconnu", couleur: "medium", icone: helpCircleOutline };
+
+
+const infos = computed(() => (props.statut ? correspondance[props.statut] : undefined) ?? parDefaut);
 </script>
+
+<style scoped>
+.badge-kyc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.icone {
+  font-size: 14px;
+}
+</style>

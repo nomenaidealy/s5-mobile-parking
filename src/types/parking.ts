@@ -27,6 +27,7 @@ export interface ParkingPlace {
   tarif_horaire: number;
   statut: PlaceStatut;
   reservation_active_id: string | null;
+  
 }
 
 export interface Reservation {
@@ -44,4 +45,6 @@ export interface Reservation {
   heure_sortie_reelle: Timestamp | null;
   montant_total: number;
   createdAt: Timestamp;
+  duree_prevue_heures: number;
+
 }
