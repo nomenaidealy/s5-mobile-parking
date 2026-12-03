@@ -1,9 +1,10 @@
 import { db } from "@/firebase/config";
-import { Reservation, UserProfile } from "@/types/parking";
-import { collection, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { ParkingPlace, Reservation, UserProfile } from "@/types/parking";
+import { calculateParkingFee } from "@/utils/format";
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 
 export async function approveClientKyc(clientUid: string): Promise<void> {
-    const userRef = doc(db, 'clients', clientUid);
+    const userRef = doc(db, 'users', clientUid);
     await updateDoc(userRef, {
         kyc_statut: 'valide',
         kyc_motif_refus: null
@@ -11,7 +12,7 @@ export async function approveClientKyc(clientUid: string): Promise<void> {
 }
 
 export async function rejectClientKyc(clientUid: string, motif: string): Promise<void> {
-    const userRef = doc(db, 'clients', clientUid);
+    const userRef = doc(db, 'users', clientUid);
     await updateDoc(userRef, {
         kyc_statut: 'refuse',
         kyc_motif_refus: motif.trim() || 'Document non conforme'
@@ -68,4 +69,29 @@ export async function validateEntryByQrToken(qrToken: string): Promise<Reservati
     await batch.commit();
     return {...reservation, statut: 'en_cours'};
 
+}
+
+export async function closeParkingSession(reservation: Reservation): Promise<number> {
+    if (!reservation.id || !reservation.heure_entree_reelle) {
+        throw new Error('Impossible de cloturer : heure d\'entrée manquante');
+    }
+
+    const placeSnap = await getDoc(doc(db, 'places', reservation.id_place));
+    const tarifHoraire = placeSnap.exists() ? (placeSnap.data() as ParkingPlace).tarif_horaire : 0;
+    
+    const montantTotal = calculateParkingFee(reservation.heure_entree_reelle as Timestamp, tarifHoraire);
+
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'reservations', reservation.id), { 
+        statut: 'terminee',
+        heure_sortie_reelle: serverTimestamp,
+        montant_total: montantTotal
+    });
+    batch.update(doc(db, 'places', reservation.id_place), {
+        statut: 'libre',
+        reservation_active_id: null
+    });
+
+    await batch.commit();
+    return montantTotal;
 }

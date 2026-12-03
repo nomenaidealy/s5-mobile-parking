@@ -88,10 +88,10 @@ const unsubscribe = onSnapshot(q, (snapshot) => {
     })) as UserProfile[];
     loading.value = false;
 },
-(error) => {
-    console.error('Erreur Firestore ClientsListPage : ', error);
-    loading.value = false;
-});
+    (error) => {
+        console.error('Erreur Firestore ClientsListPage : ', error);
+        loading.value = false;
+    });
 
 onUnmounted(() => unsubscribe());
 

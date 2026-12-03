@@ -93,7 +93,7 @@
 
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import {
     IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonCard,
     IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonList, IonItem, IonIcon,
@@ -110,6 +110,7 @@ import { approveClientKyc, rejectClientKyc } from '@/services/serviceGestionnair
 import KycStatusBadge from '@/components/KycStatusBadge.vue';
 
 const route = useRoute();
+const router = useRouter();
 const clientUid = route.params.uid as string;
 
 const client = ref<UserProfile | null>(null);
@@ -140,6 +141,7 @@ async function handleApprove() {
     try {
         await approveClientKyc(clientUid);
         await showToast('Identité du client validée avec succès.', 'success');
+        router.replace('gestionnaire/tabs/clients');
     } catch (err: any) {
         await showToast(err.message || 'Erreur lors de la validation.', 'danger');
     } finally {
@@ -168,6 +170,7 @@ async function handleReject() {
                     try {
                         await rejectClientKyc(clientUid, data.motif || '');
                         await showToast('Document refusé.', 'warning');
+                        router.replace( '/gestionnaire/tabs/clients');
                     } catch (err: any) {
                         await showToast(err.message || 'Erreur lors du refus.', 'danger');
                     } finally {
