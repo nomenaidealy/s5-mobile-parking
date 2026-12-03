@@ -34,20 +34,11 @@
 import { ref, onUnmounted } from 'vue';
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge } from '@ionic/vue';
 import { carOutline, qrCodeOutline, peopleOutline, gridOutline } from 'ionicons/icons';
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { db } from '@/firebase/config';
+import { useGestionnaireNotifications } from '@/composables/useGestionnaireNotifs';
 
 const pendingKycCount = ref(0);
 
-const q = query(
-    collection(db, 'users'),
-    where('role', '==', 'client'),
-    where('kyc_statut', '==', 'en_attente')
-);
-
-const unsubscribe = onSnapshot(q, (snap) => {
-    pendingKycCount.value = snap.size;
+useGestionnaireNotifications((count) => {
+    pendingKycCount.value = count;
 });
-
-onUnmounted(() => unsubscribe());
 </script>
