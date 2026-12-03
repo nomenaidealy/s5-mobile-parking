@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isGestionnaire() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'gestionnaire';
+    }
+
+      match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isGestionnaire());
+
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'client'
+        && request.resource.data.kyc_statut == 'non_soumis';
+
+      allow update: if isGestionnaire()
+        || (request.auth.uid == userId
+            && request.resource.data.role == resource.data.role
+            && (request.resource.data.kyc_statut == resource.data.kyc_statut
+                || request.resource.data.kyc_statut == 'en_attente'));
+    }
+
+    match /places/{placeId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /reservations/{resId} {
+      allow read: if isSignedIn() && (resource.data.id_client == request.auth.uid || isGestionnaire());
+      allow create: if isSignedIn() &&
+        request.resource.data.id_client == request.auth.uid &&
+        request.resource.data.statut == 'reservee';
+      allow update: if isGestionnaire() || (
+        resource.data.id_client == request.auth.uid &&
+        request.resource.data.statut == 'annulee'
+      );
+    }
+  }
+}
