@@ -57,6 +57,9 @@
             <p class="estimation" v-if="dureeHeures > 0">
             Durée : <strong>{{ dureeTexte }}</strong>
             </p>
+            <p class="estimation" v-else>
+              <ion-text color="danger">Le départ doit être après l'arrivée.</ion-text>
+            </p>
 
          
           <ion-input
@@ -170,6 +173,16 @@ const dateArrivee = ref(versDatetimeLocal(new Date(Date.now() + 60 * 60 * 1000))
 // Départ par défaut : 2 h après l'arrivée
 const dateDepart = ref(versDatetimeLocal(new Date(Date.now() + 3 * 60 * 60 * 1000)));
 
+// Quand l'arrivée change, le départ suit en gardant la même durée
+watch(dateArrivee, (nouvelle, ancienne) => {
+  const n = new Date(nouvelle).getTime();
+  const a = new Date(ancienne).getTime();
+  const d = new Date(dateDepart.value).getTime();
+  if (isNaN(n) || isNaN(a) || isNaN(d)) return;
+  const ecart = d > a ? d - a : 2 * 3600000; // 2 h par défaut si l'ancien départ était incohérent
+  dateDepart.value = versDatetimeLocal(new Date(n + ecart));
+});
+
 // Durée calculée en heures (arrondie à l'heure supérieure, comme le tarif)
 const dureeHeures = computed(() => {
   const debut = new Date(dateArrivee.value).getTime();
@@ -240,6 +253,10 @@ async function confirmer() {
     erreur.value = "La date d'arrivée doit être dans le futur.";
     return;
   }
+  if (dureeHeures.value <= 0) {
+    erreur.value = "La date de départ doit être après la date d'arrivée.";
+    return;
+  }
   if (!plaque.value.trim()) {
     erreur.value = "La plaque d'immatriculation est obligatoire.";
     return;
@@ -264,6 +281,8 @@ async function confirmer() {
     const message = e instanceof Error ? e.message : "";
     if (message === "PLACE_DEJA_PRISE") {
       erreur.value = "Désolé, cette place vient d'être réservée par quelqu'un d'autre.";
+    } else if (message === "DUREE_INVALIDE") {
+      erreur.value = "La durée de stationnement est invalide.";
     } else if (message === "PLACE_INTROUVABLE") {
       erreur.value = "Cette place n'existe plus.";
     } else {

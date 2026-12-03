@@ -3,6 +3,11 @@
         <ion-header>
             <ion-toolbar color="primary">
                 <ion-title>Véhicules en cours</ion-title>
+                <ion-buttons slot="end">
+                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
+                        <ion-icon slot="icon-only" :icon="logOutOutline" />
+                    </ion-button>
+                </ion-buttons>
             </ion-toolbar>
         </ion-header>
 
@@ -62,9 +67,10 @@
 import { ref, computed, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-    IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonList, IonItem, IonBadge, IonLabel, IonIcon, IonSpinner
+    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonCard, IonCardContent, IonList, IonItem, IonBadge, IonLabel, IonIcon, IonSpinner
 } from '@ionic/vue';
-import { carSportOutline } from 'ionicons/icons';
+import { carSportOutline, logOutOutline } from 'ionicons/icons';
+import { deconnecterUtilisateur } from '@/services/authService';
 import { collection, onSnapshot, query, where, Timestamp } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import type { ParkingPlace, Reservation } from '@/types/parking';
@@ -117,9 +123,14 @@ function getElapsedDuration(entryTs: any): string {
 function getEstimatedPrice(session: Reservation): string {
     if (!session.heure_entree_reelle) return '0';
     const place = places.value.find((p) => p.id === session.id_place);
-    const tarif = place?.tarif_horaire ?? 0;
-    const amount = calculateParkingFee(session.heure_entree_reelle as Timestamp, tarif);
+    const tarif = session.tarif_horaire ?? place?.tarif_horaire ?? 0;
+    const amount = calculateParkingFee(session.heure_entree_reelle as Timestamp, tarif, nowTick.value);
     return amount.toLocaleString('fr-FR');
+}
+
+async function seDeconnecter() {
+    await deconnecterUtilisateur();
+    router.replace('/login');
 }
 
 function openSession(id: string) {

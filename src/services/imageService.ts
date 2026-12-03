@@ -1,7 +1,4 @@
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";
-import { rejects } from "assert";
-import { exp } from "firebase/firestore/pipelines";
-import { resolve } from "path";
 
 const LARGEUR_MAX = 600;   // pixels
 const QUALITE_JPEG = 0.6;  // 0 = très compressé, 1 = qualité max

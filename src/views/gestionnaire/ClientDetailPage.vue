@@ -141,7 +141,7 @@ async function handleApprove() {
     try {
         await approveClientKyc(clientUid);
         await showToast('Identité du client validée avec succès.', 'success');
-        router.replace('gestionnaire/tabs/clients');
+        router.replace('/gestionnaire/tabs/clients');
     } catch (err: any) {
         await showToast(err.message || 'Erreur lors de la validation.', 'danger');
     } finally {

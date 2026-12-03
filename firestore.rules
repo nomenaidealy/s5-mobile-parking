@@ -2,6 +2,10 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Fonctions utilitaires
+    // ---------------------------------------------------------------------
     function isSignedIn() {
       return request.auth != null;
     }
@@ -12,35 +16,107 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'gestionnaire';
     }
 
-      match /users/{userId} {
+    // Champs modifiés par cette écriture
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function reservationPath(id) {
+      return /databases/$(database)/documents/reservations/$(id);
+    }
+
+    function placePath(id) {
+      return /databases/$(database)/documents/places/$(id);
+    }
+
+    // ---------------------------------------------------------------------
+    // Utilisateurs
+    // ---------------------------------------------------------------------
+    match /users/{userId} {
       allow read: if isSignedIn() && (request.auth.uid == userId || isGestionnaire());
 
+      // Inscription : toujours un client, KYC non soumis
       allow create: if isSignedIn()
         && request.auth.uid == userId
+        && request.resource.data.uid == userId
         && request.resource.data.role == 'client'
-        && request.resource.data.kyc_statut == 'non_soumis';
+        && request.resource.data.kyc_statut == 'non_soumis'
+        && request.resource.data.kyc_document_base64 == null
+        && request.resource.data.kyc_motif_refus == null;
 
+      // Le gestionnaire valide / refuse le KYC.
+      // Le client ne modifie QUE ses infos et l'envoi de sa pièce :
+      // impossible de changer son rôle ou de se valider lui-même.
       allow update: if isGestionnaire()
         || (request.auth.uid == userId
-            && request.resource.data.role == resource.data.role
-            && (request.resource.data.kyc_statut == resource.data.kyc_statut
-                || request.resource.data.kyc_statut == 'en_attente'));
+            && changedKeys().hasOnly([
+                 'nom_complet', 'telephone', 'plaque_defaut', 'fcmToken',
+                 'kyc_document_base64', 'kyc_statut', 'kyc_motif_refus'
+               ])
+            && (!('kyc_statut' in changedKeys())
+                || (request.resource.data.kyc_statut == 'en_attente'
+                    && request.resource.data.kyc_document_base64 is string))
+            && (!('kyc_motif_refus' in changedKeys())
+                || request.resource.data.kyc_motif_refus == null));
+
+      allow delete: if false;
     }
 
+    // ---------------------------------------------------------------------
+    // Places
+    // ---------------------------------------------------------------------
     match /places/{placeId} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn();
+
+      allow create, delete: if isGestionnaire();
+
+      // Le client ne touche qu'au statut, et seulement :
+      //  - pour réserver une place libre avec SA réservation (même transaction)
+      //  - pour libérer une place en annulant SA réservation (même transaction)
+      allow update: if isGestionnaire()
+        || (isSignedIn()
+            && changedKeys().hasOnly(['statut', 'reservation_active_id'])
+            && (
+              (resource.data.statut == 'libre'
+                && request.resource.data.statut == 'reservee'
+                && getAfter(reservationPath(request.resource.data.reservation_active_id)).data.id_client == request.auth.uid
+                && getAfter(reservationPath(request.resource.data.reservation_active_id)).data.id_place == placeId)
+              ||
+              (resource.data.statut == 'reservee'
+                && request.resource.data.statut == 'libre'
+                && request.resource.data.reservation_active_id == null
+                && get(reservationPath(resource.data.reservation_active_id)).data.id_client == request.auth.uid
+                && getAfter(reservationPath(resource.data.reservation_active_id)).data.statut == 'annulee')
+            ));
     }
 
+    // ---------------------------------------------------------------------
+    // Réservations
+    // ---------------------------------------------------------------------
     match /reservations/{resId} {
       allow read: if isSignedIn() && (resource.data.id_client == request.auth.uid || isGestionnaire());
-      allow create: if isSignedIn() &&
-        request.resource.data.id_client == request.auth.uid &&
-        request.resource.data.statut == 'reservee';
-      allow update: if isGestionnaire() || (
-        resource.data.id_client == request.auth.uid &&
-        request.resource.data.statut == 'annulee'
-      );
+
+      // Création par le client, en même temps que le blocage de la place
+      allow create: if isSignedIn()
+        && request.resource.data.id_client == request.auth.uid
+        && request.resource.data.statut == 'reservee'
+        && request.resource.data.heure_entree_reelle == null
+        && request.resource.data.heure_sortie_reelle == null
+        && request.resource.data.montant_total == 0
+        && request.resource.data.duree_prevue_heures is number
+        && request.resource.data.duree_prevue_heures > 0
+        && getAfter(placePath(request.resource.data.id_place)).data.reservation_active_id == resId
+        && request.resource.data.tarif_horaire == getAfter(placePath(request.resource.data.id_place)).data.tarif_horaire;
+
+      // Le gestionnaire gère entrée / sortie.
+      // Le client peut seulement annuler une réservation pas encore commencée.
+      allow update: if isGestionnaire()
+        || (resource.data.id_client == request.auth.uid
+            && resource.data.statut == 'reservee'
+            && request.resource.data.statut == 'annulee'
+            && changedKeys().hasOnly(['statut']));
+
+      allow delete: if false;
     }
   }
 }

@@ -111,10 +111,10 @@ import {
 import { addOutline, createOutline, trashOutline, gridOutline } from 'ionicons/icons';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/config';
-import type { ParkingPlace, PlaceStatut, PlaceZone } from '@/types/parking';
+import { PLACE_ZONES, type ParkingPlace, type PlaceStatut, type PlaceZone } from '@/types/parking';
 import { addParkingPlace, updateParkingPlace, deleteParkingPlace, ParkingPlaceFormData } from '@/services/serviceGestionnaire';
 
-const ZONES: PlaceZone[] = ['Sous-sol', 'Extérieur', 'VIP', 'Électrique'];
+const ZONES = PLACE_ZONES;
 
 const places = ref<ParkingPlace[]>([]);
 const loading = ref(true);

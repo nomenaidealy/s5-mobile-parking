@@ -1,7 +1,7 @@
 import { ref, computed, onUnmounted} from 'vue';
 import { db } from '@/firebase/config';
 import type { ParkingPlace } from '@/types/parking';
-import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, onSnapshot } from 'firebase/firestore';
 
 export function usePlaces(){
     const places = ref<ParkingPlace[]>([]);
@@ -9,15 +9,16 @@ export function usePlaces(){
     const erreur = ref("");
     
 
-    const q = query(collection(db, 'places'), orderBy('numero', 'desc'));
+    // Tri fait côté appli : orderBy Firestore trie en texte ("P10" avant "P2")
+    const q = collection(db, 'places');
 
       const unsubscribe = onSnapshot(
     q,
     (snapshot) => {
-      places.value = snapshot.docs.map((d) => ({
+      places.value = (snapshot.docs.map((d) => ({
         id: d.id,
         ...d.data(),
-      })) as ParkingPlace[];
+      })) as ParkingPlace[]).sort((a, b) => a.numero.localeCompare(b.numero, 'fr', { numeric: true }));
       loading.value = false;
     },
     (err) => {

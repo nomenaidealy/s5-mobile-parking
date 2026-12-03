@@ -2,7 +2,8 @@ import { Timestamp } from 'firebase/firestore';
 
 export type UserRole = 'client' | 'gestionnaire';
 export type KycStatut = 'non_soumis' | 'en_attente' | 'valide' | 'refuse';
-export type PlaceZone = 'Sous-sol' | 'Extérieur' | 'VIP' | 'Électrique';
+export const PLACE_ZONES = ['Sous-sol', 'Extérieur', 'VIP', 'Électrique'] as const;
+export type PlaceZone = (typeof PLACE_ZONES)[number];
 export type PlaceStatut = 'libre' | 'reservee' | 'occupee';
 export type ReservationStatut = 'reservee' | 'en_cours' | 'terminee' | 'annulee';
 
@@ -46,5 +47,6 @@ export interface Reservation {
   montant_total: number;
   createdAt: Timestamp;
   duree_prevue_heures: number;
-
+  /** Tarif figé au moment de la réservation (absent sur les anciennes réservations) */
+  tarif_horaire?: number;
 }

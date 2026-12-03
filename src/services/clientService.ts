@@ -29,6 +29,8 @@ export async function reserverPlace(
   dureeHeures: number,
   plaque: string
 ): Promise<string> {
+  if (!Number.isFinite(dureeHeures) || dureeHeures <= 0) throw new Error("DUREE_INVALIDE");
+
   const placeRef = doc(db, "places", placeId);
   const resRef = doc(collection(db, "reservations")); // génère un nouvel id
 
@@ -51,6 +53,7 @@ export async function reserverPlace(
       statut: "reservee",
       date_debut_prevue: Timestamp.fromDate(dateArrivee),
       duree_prevue_heures: dureeHeures,
+      tarif_horaire: place.tarif_horaire, // le prix affiché au client est celui qu'il paiera
       heure_entree_reelle: null,
       heure_sortie_reelle: null,
       montant_total: 0,

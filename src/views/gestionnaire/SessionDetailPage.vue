@@ -103,7 +103,7 @@ onMounted(async () => {
     loading.value = false;
 });
 
-const tarifHoraire = computed(() => place.value?.tarif_horaire ?? 0);
+const tarifHoraire = computed(() => session.value?.tarif_horaire ?? place.value?.tarif_horaire ?? 0);
 const placeZone = computed(() => place.value?.zone ?? 'Standard');
 
 const estimatedAmount = computed(() => {
