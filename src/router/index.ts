@@ -1,40 +1,61 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
-import type { RouteRecordRaw } from 'vue-router';
+import { RouteRecordRaw } from 'vue-router';
+import GestionnaireTabsPage from '@/views/gestionnaire/GestionnaireTabsPage.vue';
+import ActiveVehiclesPage from '@/views/gestionnaire/ActiveVehiclesPage.vue';
+import QrScannerPage from '@/views/gestionnaire/QrScannerPage.vue';
+import ClientsListPage from '@/views/gestionnaire/ClientsListPage.vue';
+import ClientDetailPage from '@/views/gestionnaire/ClientDetailPage.vue';
+import SessionDetailPage from '@/views/gestionnaire/SessionDetailPage.vue';
+import PlaceManagementPage from '@/views/gestionnaire/PlaceManagementPage.vue';
 
-import TabsPage from '../views/TabsPage.vue';
-
-const routes: RouteRecordRaw[] = [
+const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    redirect: '/tabs/tab1',
+    redirect: '/gestionnaire/tabs/vehicules'
   },
   {
-    path: '/tabs/',
-    component: TabsPage,
+    path: '/gestionnaire/tabs/',
+    component: GestionnaireTabsPage,
     children: [
       {
         path: '',
-        redirect: '/tabs/tab1',
+        redirect: '/gestionnaire/tabs/vehicules'
       },
       {
-        path: 'tab1',
-        component: () => import('@/views/Tab1Page.vue'),
+        path: 'vehicules',
+        component: ActiveVehiclesPage
       },
       {
-        path: 'tab2',
-        component: () => import('@/views/Tab2Page.vue'),
+        path: 'scanner',
+        component: QrScannerPage
       },
       {
-        path: 'tab3',
-        component: () => import('@/views/Tab3Page.vue'),
+        path: 'clients',
+        component: ClientsListPage
       },
-    ],
+      {
+        path: 'places',
+        component: PlaceManagementPage
+      }
+    ]
   },
+  {
+    path: '/gestionnaire/client/:uid',
+    component: ClientDetailPage
+  },
+  {
+    path: '/gestionnaire/session/:id',
+    component: SessionDetailPage
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/gestionnaire/tabs/vehicules'
+  }
 ];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
+  routes
 });
 
 export default router;
