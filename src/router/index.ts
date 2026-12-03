@@ -1,18 +1,17 @@
-// src/router/index.ts
-import { createRouter, createWebHistory } from "@ionic/vue-router";
-import type { RouteRecordRaw } from "vue-router";
-import { attendreAuth, useAuth } from "@/composables/useAuth";
+import { createRouter, createWebHistory } from '@ionic/vue-router';
+import { RouteRecordRaw } from 'vue-router';
+import GestionnaireTabsPage from '@/views/gestionnaire/GestionnaireTabsPage.vue';
+import ActiveVehiclesPage from '@/views/gestionnaire/ActiveVehiclesPage.vue';
+import QrScannerPage from '@/views/gestionnaire/QrScannerPage.vue';
+import ClientsListPage from '@/views/gestionnaire/ClientsListPage.vue';
+import ClientDetailPage from '@/views/gestionnaire/ClientDetailPage.vue';
+import SessionDetailPage from '@/views/gestionnaire/SessionDetailPage.vue';
+import PlaceManagementPage from '@/views/gestionnaire/PlaceManagementPage.vue';
 
-const routes: RouteRecordRaw[] = [
-  // Page d'accueil : le guard redirige selon le rôle
-  { path: "/", redirect: "/login" },
-
-  // Page de connexion : HORS des onglets
+const routes: Array<RouteRecordRaw> = [
   {
-    path: "/login",
-    name: "Login",
-    component: () => import("@/views/LoginPage.vue"),
-    meta: { invitesSeulement: true },
+    path: '/',
+    redirect: '/gestionnaire/tabs/vehicules'
   },
 
   // ===== ESPACE CLIENT =====
@@ -42,11 +41,48 @@ const routes: RouteRecordRaw[] = [
 
   // Toute URL inconnue => accueil
   { path: "/:pathMatch(.*)*", redirect: "/" },
+    path: '/gestionnaire/tabs/',
+    component: GestionnaireTabsPage,
+    children: [
+      {
+        path: '',
+        redirect: '/gestionnaire/tabs/vehicules'
+      },
+      {
+        path: 'vehicules',
+        component: ActiveVehiclesPage
+      },
+      {
+        path: 'scanner',
+        component: QrScannerPage
+      },
+      {
+        path: 'clients',
+        component: ClientsListPage
+      },
+      {
+        path: 'places',
+        component: PlaceManagementPage
+      }
+    ]
+  },
+  {
+    path: '/gestionnaire/client/:uid',
+    component: ClientDetailPage
+  },
+  {
+    path: '/gestionnaire/session/:id',
+    component: SessionDetailPage
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/gestionnaire/tabs/vehicules'
+  }
 ];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
+  routes
 });
 
 // Où envoyer un utilisateur connecté selon son rôle
