@@ -1,0 +1,569 @@
+/* src/theme/reservation-form.css — formulaire de réservation (ReservationFormPage.vue)
+   - Téléphone : une colonne
+   - Ordinateur (900 px et plus) : formulaire à gauche, place + récapitulatif à droite */
+
+/* ---------- Couleurs ---------- */
+.fond {
+  --mp-navy: #26314f;
+  --mp-navy-soft: #4a5579;
+  --mp-lime: #b8f23c;
+  --mp-lime-soft: #f1fcd9;
+  --mp-muted: #7a8199;
+  --mp-border: #dde1ec;
+
+  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}
+
+/* ---------- Barre du haut : juste la flèche retour ---------- */
+.barre {
+  --background: #eef0f7;
+  --border-width: 0;
+}
+
+.barre ion-back-button {
+  --color: #26314f;
+}
+
+/* ======================================================================
+   TÉLÉPHONE (par défaut)
+   ====================================================================== */
+.conteneur {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+/* ---------- En-tête de page ---------- */
+.entete {
+  margin-bottom: 18px;
+}
+
+.pastille-claire {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.titre {
+  margin: 12px 0 0;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--mp-navy);
+}
+
+.sous-titre {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+/* Étapes */
+.etapes {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.etape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.etape-rond {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  border: 1px solid var(--mp-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-muted);
+  transition: background 0.2s, color 0.2s;
+}
+
+.etape.ok {
+  color: var(--mp-navy);
+}
+
+.etape.ok .etape-rond {
+  background: var(--mp-lime);
+  border-color: var(--mp-lime);
+  color: var(--mp-navy);
+}
+
+.progression {
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: rgba(38, 49, 79, 0.08);
+  overflow: hidden;
+}
+
+.progression-barre {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mp-navy);
+  transition: width 0.3s;
+}
+
+/* ---------- Grille : ordre des blocs ---------- */
+.grille {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "place"
+    "quand"
+    "vehicule"
+    "kyc"
+    "resume";
+}
+
+.bloc-place { grid-area: place; }
+.bloc-quand { grid-area: quand; }
+.bloc-vehicule { grid-area: vehicule; }
+.bloc-kyc { grid-area: kyc; }
+.bloc-resume { grid-area: resume; }
+
+/* ---------- Carte de la place : bleu nuit ---------- */
+.bloc-place {
+  position: relative;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  box-shadow: 0 16px 30px rgba(38, 49, 79, 0.22);
+  overflow: hidden;
+}
+
+/* Grand "P" décoratif en fond */
+.bloc-place::after {
+  content: "P";
+  position: absolute;
+  right: -10px;
+  bottom: -40px;
+  font-size: 160px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.pastille {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.place-libelle {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.place-numero {
+  margin: 2px 0 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  color: var(--mp-lime);
+}
+
+.place-tarif {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- Blocs blancs ---------- */
+.bloc {
+  padding: 18px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+}
+
+.bloc-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bloc-entete-texte {
+  flex: 1;
+}
+
+.bloc-icone {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 20px;
+}
+
+.bloc-titre {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.bloc-sous-titre {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+/* Pièce d'identité à envoyer : bloc mis en avant */
+.kyc-a-faire {
+  border: 2px dashed #f0b43c;
+}
+
+.deux-champs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* Champs */
+.champ {
+  --border-radius: 14px;
+  --border-color: var(--mp-border);
+  --highlight-color-focused: var(--mp-navy);
+  --placeholder-color: var(--mp-muted);
+  --placeholder-opacity: 1;
+  color: var(--mp-navy);
+}
+
+.aide {
+  margin: 6px 0;
+  font-size: 13px;
+  color: var(--mp-muted);
+}
+
+/* ---------- Puces de durée rapide ---------- */
+.mini-libelle {
+  margin: 14px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.puce {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--mp-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--mp-navy-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.puce.active {
+  background: var(--mp-navy);
+  border-color: var(--mp-navy);
+  color: #ffffff;
+}
+
+/* ---------- Aperçu de la plaque ---------- */
+.plaque {
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  margin: 14px auto 0;
+  border: 2px solid var(--mp-navy);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(38, 49, 79, 0.1);
+}
+
+.plaque-bande {
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.plaque-texte {
+  padding: 6px 18px;
+  font-family: "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--mp-navy);
+}
+
+/* ---------- Récapitulatif ---------- */
+.bloc-resume {
+  padding: 20px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 2px solid var(--mp-lime);
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06);
+}
+
+.resume-titre {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.resume-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 13px;
+  color: var(--mp-muted);
+  border-bottom: 1px dashed var(--mp-border);
+}
+
+.resume-ligne span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resume-ligne strong {
+  color: var(--mp-navy);
+  text-align: right;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--mp-lime-soft);
+}
+
+.total-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+  font-size: 22px;
+}
+
+.resume-libelle {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mp-navy-soft);
+}
+
+.montant {
+  margin: 2px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--mp-navy);
+}
+
+.resume-regles {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mp-muted);
+}
+
+/* ---------- Messages ---------- */
+.message {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.message-erreur {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.message-alerte {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+.message-info {
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+}
+
+.message-ok {
+  background: #eaf7ee;
+  color: #1e7a3c;
+}
+
+/* ---------- Boutons ---------- */
+.btn-principal {
+  --background: var(--mp-navy);
+  --color: #ffffff;
+  --background-activated: var(--mp-navy-soft);
+  --background-hover: var(--mp-navy-soft);
+  --border-radius: 999px;
+  --box-shadow: 0 10px 20px rgba(38, 49, 79, 0.22);
+  height: 54px;
+  margin-top: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.btn-secondaire {
+  --background: #eef0f7;
+  --background-activated: #e1e5f0;
+  --background-hover: #e1e5f0;
+  --color: var(--mp-navy);
+  --border-radius: 999px;
+  --box-shadow: none;
+  height: 46px;
+  margin-top: 10px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- États : chargement / place indisponible ---------- */
+.etat {
+  text-align: center;
+  margin-top: 60px;
+}
+
+.etat-carte {
+  max-width: 420px;
+  margin: 40px auto 0;
+  padding: 28px 20px;
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.etat-icone {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+  font-size: 28px;
+}
+
+.etat-titre {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+/* ======================================================================
+   TABLETTE (600 px et plus)
+   ====================================================================== */
+@media (min-width: 600px) {
+  .deux-champs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .titre {
+    font-size: 34px;
+  }
+}
+
+/* ======================================================================
+   ORDINATEUR (900 px et plus) : 2 colonnes
+   ====================================================================== */
+@media (min-width: 900px) {
+  .conteneur {
+    padding: 0 40px 40px;
+  }
+
+  .entete {
+    max-width: 640px;
+    margin-bottom: 28px;
+  }
+
+  .titre {
+    font-size: 40px;
+  }
+
+  .grille {
+    grid-template-columns: 1fr 380px;
+    grid-template-rows: auto auto 1fr;
+    gap: 20px 28px;
+    grid-template-areas:
+      "quand    place"
+      "vehicule resume"
+      "kyc      resume";
+    align-items: start;
+  }
+
+  /* Le récapitulatif reste visible quand on fait défiler */
+  .bloc-resume {
+    position: sticky;
+    top: 16px;
+  }
+
+  .bloc,
+  .bloc-place,
+  .bloc-resume {
+    padding: 24px;
+  }
+
+  .place-numero {
+    font-size: 52px;
+  }
+}

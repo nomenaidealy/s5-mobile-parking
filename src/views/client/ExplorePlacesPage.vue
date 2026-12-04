@@ -1,53 +1,81 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar color="primary">
-        <ion-title>Places</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <ion-content :fullscreen="true" class="fond">
+      <div class="conteneur">
+        <!-- ===== En-tête ===== -->
+        <header class="entete">
+          <span class="pastille">
+            <ion-icon :icon="locationOutline" />
+            Mobile Park
+          </span>
+          <h1 class="titre">Trouvez votre place</h1>
+          <p class="aide">Choisissez une zone et réservez en quelques secondes.</p>
+        </header>
 
-    <ion-content class="ion-padding">
-      <div class="stats">
-        <div class="stat">
-          <p class="stat-valeur">{{ freePlacesCount }} / {{ total }}</p>
-          <p class="stat-libelle">libres</p>
+        <!-- ===== 1. Statistiques ===== -->
+        <section class="stats">
+          <div class="stat-principale">
+            <p class="stat-valeur">
+              {{ freePlacesCount }}<span class="stat-total"> / {{ total }}</span>
+            </p>
+            <p class="stat-libelle">places libres</p>
+          </div>
+
+          <div class="stat-occupation">
+            <div class="stat-ligne">
+              <span class="stat-libelle">Occupation</span>
+              <span class="stat-pourcent">{{ tauxOccupation }} %</span>
+            </div>
+            <ion-progress-bar
+              :value="tauxOccupation / 100"
+              :class="['barre', { pleine: tauxOccupation > 80 }]"
+            />
+          </div>
+        </section>
+
+        <!-- ===== 2. Filtres par zone (pilules) ===== -->
+        <nav class="filtres">
+          <button
+            v-for="z in filtres"
+            :key="z"
+            type="button"
+            :class="['filtre', { actif: zoneChoisie === z }]"
+            @click="zoneChoisie = z"
+          >
+            {{ z }}
+          </button>
+        </nav>
+
+        <!-- ===== 3. Chargement / erreur ===== -->
+        <div v-if="loading" class="centre">
+          <ion-spinner name="crescent" />
         </div>
-        <div class="stat">
-          <p class="stat-valeur">{{ tauxOccupation }} %</p>
-          <p class="stat-libelle">occupation</p>
-          <ion-progress-bar :value="tauxOccupation / 100" :color="tauxOccupation > 80 ? 'danger' : 'primary'" />
-        </div>
+        <p v-else-if="erreur" class="centre message-erreur">{{ erreur }}</p>
+
+        <!-- ===== 4. Liste des places libres ===== -->
+        <template v-else>
+          <p v-if="placesFiltrees.length > 0" class="compteur">
+            {{ placesFiltrees.length }} place{{ placesFiltrees.length > 1 ? "s" : "" }} disponible{{ placesFiltrees.length > 1 ? "s" : "" }}
+          </p>
+
+          <div class="grille">
+            <PlaceCard
+              v-for="p in placesFiltrees"
+              :key="p.id"
+              :place="p"
+              @reserver="reserver"
+            />
+          </div>
+
+          <div v-if="placesFiltrees.length === 0" class="vide">
+            <div class="vide-icone">
+              <ion-icon :icon="carOutline" />
+            </div>
+            <p class="vide-titre">Aucune place libre</p>
+            <p class="vide-texte">Essayez une autre zone ou revenez dans quelques minutes.</p>
+          </div>
+        </template>
       </div>
-
-      <!-- 2. Filtres par zone -->
-      <ion-segment v-model="zoneChoisie" scrollable>
-        <ion-segment-button v-for="z in filtres" :key="z" :value="z">
-          <ion-label>{{ z }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
-
-      <!-- 3. Chargement / erreur -->
-      <div v-if="loading" class="centre">
-        <ion-spinner />
-      </div>
-      <ion-text v-else-if="erreur" color="danger">
-        <p class="centre">{{ erreur }}</p>
-      </ion-text>
-
-      <!-- 4. Liste des places libres -->
-      <template v-else>
-        <PlaceCard
-          v-for="p in placesFiltrees"
-          :key="p.id"
-          :place="p"
-          @reserver="reserver"
-        />
-
-        <div v-if="placesFiltrees.length === 0" class="vide">
-          <ion-icon :icon="carOutline" />
-          <p>Aucune place libre.</p>
-        </div>
-      </template>
     </ion-content>
   </ion-page>
 </template>
@@ -56,12 +84,11 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
+  IonPage, IonContent,
   IonProgressBar,
-  IonSegment, IonSegmentButton, IonLabel,
-  IonSpinner, IonText, IonIcon,
+  IonSpinner, IonIcon,
 } from "@ionic/vue";
-import { carOutline } from "ionicons/icons";
+import { carOutline, locationOutline } from "ionicons/icons";
 import { usePlaces } from "@/composables/usePlaces";
 import PlaceCard from "@/components/PlaceCard.vue";
 import type { ParkingPlace, PlaceZone } from "@/types/parking";
@@ -89,14 +116,7 @@ const placesFiltrees = computed(() =>
 function reserver(place: ParkingPlace) {
   router.push(`/client/reserver/${place.id}`);
 }
-
 </script>
 
-<style scoped>
-ion-segment {
-  margin-bottom: 12px;
-}
-ion-progress-bar {
-  margin-top: 6px;
-}
-</style>
+<!-- Le CSS de cette page est dans src/theme/places.css -->
+<style scoped src="../../theme/places.css"></style>

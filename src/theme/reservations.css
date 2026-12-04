@@ -1,0 +1,618 @@
+/* src/theme/reservations.css — page "Mes réservations" (MyReservationsPage.vue)
+   - Téléphone : une colonne
+   - Tablette (700 px et plus) : 2 cartes par ligne
+   - Ordinateur (1100 px et plus) : 3 cartes par ligne */
+
+/* ---------- Couleurs ---------- */
+.fond {
+  --mp-navy: #26314f;
+  --mp-navy-soft: #4a5579;
+  --mp-lime: #b8f23c;
+  --mp-lime-dark: #5f8f0a;
+  --mp-muted: #7a8199;
+  --mp-border: #dde1ec;
+
+  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}
+
+/* ======================================================================
+   TÉLÉPHONE (par défaut)
+   ====================================================================== */
+.conteneur {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 20px) 20px 32px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  margin-bottom: 18px;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38, 49, 79, 0.06);
+}
+
+.titre {
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--mp-navy);
+}
+
+.aide {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+/* ---------- Chiffres (3 petites cartes) ---------- */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.chiffre {
+  padding: 14px 12px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(38, 49, 79, 0.05);
+}
+
+.chiffre-fonce {
+  background: var(--mp-navy);
+  box-shadow: 0 14px 26px rgba(38, 49, 79, 0.2);
+}
+
+.chiffre-icone {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 16px;
+}
+
+.chiffre-fonce .chiffre-icone {
+  background: rgba(184, 242, 60, 0.15);
+  color: var(--mp-lime);
+}
+
+.chiffre-valeur {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mp-navy);
+}
+
+.chiffre-petit {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.chiffre-fonce .chiffre-valeur {
+  color: var(--mp-lime);
+}
+
+.chiffre-libelle {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--mp-muted);
+}
+
+.chiffre-fonce .chiffre-libelle {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Onglets en pilule ---------- */
+.onglets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(38, 49, 79, 0.06);
+  margin-bottom: 18px;
+}
+
+.onglet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mp-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.onglet.actif {
+  background: var(--mp-navy);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(38, 49, 79, 0.2);
+}
+
+.onglet-compteur {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(38, 49, 79, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.onglet.actif .onglet-compteur {
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+}
+
+/* ---------- Carte vedette : la prochaine réservation ---------- */
+.vedette {
+  position: relative;
+  padding: 20px;
+  margin-bottom: 22px;
+  border-radius: 28px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 20px 36px rgba(38, 49, 79, 0.25);
+}
+
+/* Halo vert citron décoratif */
+.vedette::before {
+  content: "";
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184, 242, 60, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.vedette-live {
+  background: linear-gradient(135deg, #26314f 0%, #31406a 100%);
+}
+
+.vedette-haut,
+.vedette-milieu,
+.vedette-infos,
+.vedette-bouton {
+  position: relative; /* au-dessus du halo */
+}
+
+.vedette-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.vedette-etiquette {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.vedette-milieu {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14px;
+}
+
+.vedette-libelle {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.vedette-place {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--mp-lime);
+}
+
+.vedette-qr {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--mp-navy);
+  font-size: 38px;
+}
+
+.vedette-infos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.vedette-infos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vedette-plaque {
+  padding: 2px 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  font-family: "Courier New", monospace;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.vedette-bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.vedette-bouton:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Groupes (Aujourd'hui, Demain, mois...) ---------- */
+.groupe {
+  margin-bottom: 20px;
+}
+
+.groupe-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mp-navy-soft);
+}
+
+.groupe-nombre {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(38, 49, 79, 0.08);
+  font-size: 11px;
+}
+
+/* ---------- Liste ---------- */
+.grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.resa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-left: 4px solid transparent;
+  border-radius: 20px;
+  background: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.resa:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(38, 49, 79, 0.1);
+}
+
+/* Bord gauche selon le statut */
+.resa-reservee { border-left-color: var(--mp-lime); }
+.resa-en_cours { border-left-color: var(--mp-navy); }
+.resa-terminee { border-left-color: #c3c8d6; }
+.resa-annulee  { border-left-color: #eb445a; opacity: 0.7; }
+
+/* Bloc date */
+.resa-date {
+  flex-shrink: 0;
+  width: 56px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #eef0f7;
+  color: var(--mp-navy);
+}
+
+.resa-reservee .resa-date {
+  background: #f1fcd9;
+}
+
+.resa-en_cours .resa-date {
+  background: var(--mp-navy);
+  color: var(--mp-lime);
+}
+
+.resa-jour {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.resa-mois {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.resa-infos {
+  flex: 1;
+  min-width: 0;
+}
+
+.resa-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.resa-place {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--mp-navy);
+}
+
+.resa-heure {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--mp-muted);
+}
+
+.resa-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.resa-plaque {
+  padding: 3px 8px;
+  border: 1.5px solid var(--mp-navy);
+  border-radius: 6px;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--mp-navy);
+}
+
+.resa-montant {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mp-navy);
+}
+
+.resa-qr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mp-lime-dark);
+}
+
+.resa-fleche {
+  flex-shrink: 0;
+  color: #c3c8d6;
+  font-size: 18px;
+}
+
+/* ---------- Chargement : cartes squelette ---------- */
+.squelette {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.sq {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef0f7 0%, #f7f8fb 50%, #eef0f7 100%);
+  background-size: 200% 100%;
+  animation: brillance 1.2s infinite;
+}
+
+.sq-date {
+  width: 56px;
+  height: 60px;
+  border-radius: 16px;
+}
+
+.sq-lignes {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.sq-l1 { height: 16px; width: 60%; }
+.sq-l2 { height: 12px; width: 80%; }
+.sq-l3 { height: 12px; width: 40%; }
+
+@keyframes brillance {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------- États ---------- */
+.message-erreur {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 14px;
+  text-align: center;
+}
+
+.vide {
+  text-align: center;
+  margin-top: 8px;
+  padding: 32px 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.vide-icone {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+  font-size: 30px;
+}
+
+.vide-titre {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.vide-texte {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+.btn-principal {
+  --background: var(--mp-navy);
+  --color: #ffffff;
+  --background-activated: var(--mp-navy-soft);
+  --background-hover: var(--mp-navy-soft);
+  --border-radius: 999px;
+  --box-shadow: 0 10px 20px rgba(38, 49, 79, 0.22);
+  height: 48px;
+  margin-top: 18px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ======================================================================
+   TABLETTE (700 px et plus)
+   ====================================================================== */
+@media (min-width: 700px) {
+  .grille {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .onglets {
+    max-width: 380px;
+  }
+
+  .chiffres {
+    max-width: 560px;
+  }
+
+  .chiffre-valeur {
+    font-size: 30px;
+  }
+
+  .chiffre-petit {
+    font-size: 18px;
+  }
+
+  /* La carte vedette en largeur limitée, plus élégante */
+  .vedette {
+    max-width: 560px;
+    padding: 24px;
+  }
+}
+
+/* ======================================================================
+   ORDINATEUR (1100 px et plus)
+   ====================================================================== */
+@media (min-width: 1100px) {
+  .conteneur {
+    padding: 40px;
+  }
+
+  .titre {
+    font-size: 42px;
+  }
+
+  .aide {
+    font-size: 16px;
+  }
+
+  .grille {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}

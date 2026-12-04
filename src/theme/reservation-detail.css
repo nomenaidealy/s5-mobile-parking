@@ -1,0 +1,487 @@
+/* src/theme/reservation-detail.css — fiche réservation (ReservationDetailPage.vue)
+   Titre de la réservation en haut de page, puis une carte (QR Code, chrono ou reçu) et les détails.
+   - Téléphone : une colonne (billet, puis détails)
+   - Ordinateur (900 px et plus) : billet à gauche, détails à droite */
+
+/* ---------- Couleurs ---------- */
+.fond {
+  --mp-navy: #26314f;
+  --mp-navy-soft: #4a5579;
+  --mp-lime: #b8f23c;
+  --mp-lime-soft: #f1fcd9;
+  --mp-muted: #7a8199;
+  --mp-border: #dde1ec;
+
+  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}
+
+/* ---------- Barre du haut ---------- */
+.barre {
+  --background: #eef0f7;
+  --border-width: 0;
+}
+
+.barre ion-back-button {
+  --color: #26314f;
+}
+
+/* ======================================================================
+   TÉLÉPHONE (par défaut)
+   ====================================================================== */
+.conteneur {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+/* ===================== LE BILLET ===================== */
+.billet {
+  border-radius: 28px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 16px 34px rgba(38, 49, 79, 0.1);
+}
+
+/* ===================== TITRE (hors de la carte) ===================== */
+.entete {
+  padding: 4px 4px 0;
+}
+
+.entete-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38, 49, 79, 0.06);
+}
+
+.titre {
+  margin: 14px 0 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  color: var(--mp-navy);
+}
+
+/* Le numéro dans un "surligneur" vert citron */
+.titre-numero {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--mp-lime);
+}
+
+/* Annulée / expirée : numéro barré et grisé */
+.titre-barre .titre-numero {
+  background: #e4e7ef;
+  color: var(--mp-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+.entete-infos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+.plaque {
+  padding: 2px 8px;
+  border: 1.5px solid var(--mp-navy);
+  border-radius: 6px;
+  background: #ffffff;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--mp-navy);
+}
+
+/* ---------- Partie basse ---------- */
+.billet-bas {
+  padding: 24px 22px;
+  text-align: center;
+}
+
+.qr-cadre {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 20px;
+  background: #ffffff; /* toujours blanc, même en mode sombre : sinon illisible */
+  border: 2px solid var(--mp-lime);
+}
+
+.qr {
+  width: 100%;
+  height: 100%;
+}
+
+.bas-titre {
+  margin: 14px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.bas-libelle {
+  margin: 8px 0 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mp-muted);
+}
+
+.bas-texte {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+/* Fenêtre d'entrée */
+.fenetre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--mp-lime-soft);
+  color: var(--mp-navy);
+  font-size: 13px;
+}
+
+.fenetre ion-icon {
+  font-size: 16px;
+}
+
+/* Chronomètre */
+.chrono {
+  margin: 4px 0 0;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; /* les chiffres ne "sautent" pas */
+  color: var(--mp-navy);
+}
+
+.chrono-depasse {
+  color: #d9480f;
+}
+
+.avancement {
+  height: 10px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: #eef0f7;
+  overflow: hidden;
+}
+
+.avancement-barre {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8fd61a, var(--mp-lime));
+  transition: width 1s linear;
+}
+
+.avancement-barre.depasse {
+  background: linear-gradient(90deg, #f59f00, #d9480f);
+}
+
+.avancement-legende {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+/* Reçu */
+.recu-icone {
+  width: 52px;
+  height: 52px;
+  margin: 6px auto 0;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--mp-lime-soft);
+  color: var(--mp-navy);
+  font-size: 26px;
+}
+
+.montant {
+  margin: 2px 0 0;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--mp-navy);
+}
+
+.recu {
+  margin-top: 14px;
+  text-align: left;
+}
+
+.recu-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px dashed var(--mp-border);
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+.recu-ligne span:last-child {
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+/* ===================== DÉTAILS ===================== */
+.details {
+  padding: 18px;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+}
+
+.details-titre {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #f0f2f7;
+}
+
+.detail:first-of-type {
+  border-top: none;
+}
+
+.detail-icone {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 18px;
+}
+
+.icone-lime {
+  background: var(--mp-lime);
+}
+
+.detail-libelle {
+  flex: 1;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+.detail-valeur {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mp-navy);
+  text-align: right;
+}
+
+.detail-tarif {
+  align-items: flex-start;
+}
+
+.detail-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detail-bloc .detail-valeur {
+  text-align: left;
+}
+
+.detail-regles {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mp-muted);
+}
+
+/* ---------- Messages ---------- */
+.message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.message-erreur {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.message-alerte {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+/* ---------- Boutons ---------- */
+.btn-annuler {
+  --background: transparent;
+  --background-activated: #fdecec;
+  --background-hover: #fdecec;
+  --color: #b42318;
+  --border-radius: 999px;
+  --border-width: 1.5px;
+  --border-style: solid;
+  --border-color: #f3b4b4;
+  --box-shadow: none;
+  height: 50px;
+  margin-top: 16px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.btn-secondaire {
+  --background: #eef0f7;
+  --color: var(--mp-navy);
+  --border-radius: 999px;
+  --box-shadow: none;
+  height: 46px;
+  margin-top: 14px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- États ---------- */
+.etat {
+  text-align: center;
+  margin-top: 60px;
+}
+
+.etat-carte {
+  max-width: 420px;
+  margin: 40px auto 0;
+  padding: 28px 20px;
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.etat-icone {
+  width: 56px;
+  height: 56px;
+  margin: 8px auto 0;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+  font-size: 28px;
+}
+
+.icone-orange {
+  background: #fff4dc;
+  color: #b7791f;
+}
+
+.icone-rouge {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.etat-titre {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+/* ======================================================================
+   TABLETTE (600 px et plus) : billet centré, pas trop large
+   ====================================================================== */
+@media (min-width: 600px) {
+  .grille {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+}
+
+/* ======================================================================
+   ORDINATEUR (900 px et plus) : billet à gauche, détails à droite
+   ====================================================================== */
+@media (min-width: 900px) {
+  .conteneur {
+    padding: 16px 40px 40px;
+  }
+
+  .grille {
+    max-width: none;
+    grid-template-columns: 420px 1fr;
+    gap: 24px 32px;
+    align-items: start;
+  }
+
+  /* Le titre prend toute la largeur, au-dessus des deux colonnes */
+  .entete {
+    grid-column: 1 / -1;
+  }
+
+  .titre {
+    font-size: 44px;
+  }
+
+  .colonne {
+    position: sticky;
+    top: 16px;
+  }
+
+  .details {
+    padding: 24px;
+  }
+}

@@ -1,93 +1,144 @@
 <template>
   <ion-page>
-    <ion-content class="ion-padding">
-      <div class="entete">
-        <ion-icon :icon="carSportOutline" class="logo" />
-        <h1>Mobile Park</h1>
-        <p class="aide">Réservez votre place</p>
-      </div>
+    <ion-content :fullscreen="true" class="fond">
+      <div class="conteneur">
+        <!-- ===== En-tête ===== -->
+        <div class="entete">
+          <span class="pastille">
+            <ion-icon :icon="carSportOutline" />
+            Parking intelligent
+          </span>
 
-      <div class="carte">
+          <h1 class="titre">
+            Mobile Park
+            <span class="tag">PARK</span>
+          </h1>
+          <p class="aide">Réservez votre place, présentez votre QR Code, garez-vous.</p>
 
-      <!-- Choix Connexion / Inscription -->
-      <ion-segment v-model="mode">
-        <ion-segment-button value="connexion">
-          <ion-label>Connexion</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="inscription">
-          <ion-label>Inscription</ion-label>
-        </ion-segment-button>
-      </ion-segment>
+          <!-- IMAGE : fichier à placer dans public/images/voiture.png -->
+          <img src="/images/voiture.png" alt="Voiture" class="image-hero" />
+        </div>
 
-      <form @submit.prevent="soumettre">
-        <!-- Champs affichés seulement à l'inscription -->
-        <template v-if="mode === 'inscription'">
-          <ion-input
-            v-model="nomComplet"
-            label="Nom complet"
-            label-placement="floating"
+        <!-- ===== Carte ===== -->
+        <div class="carte">
+          <!-- Choix Connexion / Inscription (pilule) -->
+          <div class="onglets">
+            <button
+              type="button"
+              :class="['onglet', { actif: mode === 'connexion' }]"
+              @click="mode = 'connexion'"
+            >
+              Connexion
+            </button>
+            <button
+              type="button"
+              :class="['onglet', { actif: mode === 'inscription' }]"
+              @click="mode = 'inscription'"
+            >
+              Inscription
+            </button>
+          </div>
+
+          <form @submit.prevent="soumettre">
+            <!-- Champs affichés seulement à l'inscription -->
+            <template v-if="mode === 'inscription'">
+              <ion-input
+                v-model="nomComplet"
+                label="Nom complet"
+                placeholder="Rakoto Jean"
+                label-placement="stacked"
+                fill="outline"
+                class="champ"
+              >
+                <ion-icon slot="start" :icon="personOutline" aria-hidden="true" />
+              </ion-input>
+              <ion-input
+                v-model="telephone"
+                type="tel"
+                label="Téléphone"
+                placeholder="034 12 345 67"
+                label-placement="stacked"
+                fill="outline"
+                class="champ"
+              >
+                <ion-icon slot="start" :icon="callOutline" aria-hidden="true" />
+              </ion-input>
+              <ion-input
+                v-model="plaqueDefaut"
+                label="Plaque d'immatriculation"
+                placeholder="1234 TBA"
+                label-placement="stacked"
+                fill="outline"
+                class="champ"
+              >
+                <ion-icon slot="start" :icon="carOutline" aria-hidden="true" />
+              </ion-input>
+            </template>
+
+            <!-- Champs communs -->
+            <ion-input
+              v-model="email"
+              type="email"
+              label="E-mail"
+              placeholder="vous@exemple.com"
+              label-placement="stacked"
+              fill="outline"
+              class="champ"
+            >
+              <ion-icon slot="start" :icon="mailOutline" aria-hidden="true" />
+            </ion-input>
+            <ion-input
+              v-model="motDePasse"
+              type="password"
+              label="Mot de passe"
+              placeholder="••••••••"
+              label-placement="stacked"
+              fill="outline"
+              class="champ"
+            >
+              <ion-icon slot="start" :icon="lockClosedOutline" aria-hidden="true" />
+              <ion-input-password-toggle slot="end" />
+            </ion-input>
+
+            <div v-if="mode === 'connexion'" class="lien-droite">
+              <button type="button" class="lien" @click="motDePasseOublie">
+                Mot de passe oublié ?
+              </button>
+            </div>
+
+            <ion-text color="danger" v-if="erreur"><p class="message erreur">{{ erreur }}</p></ion-text>
+            <ion-text color="success" v-if="info"><p class="message info">{{ info }}</p></ion-text>
+
+            <ion-button type="submit" expand="block" class="btn-principal" :disabled="chargement">
+              {{ mode === "connexion" ? "Se connecter" : "Créer mon compte" }}
+              <ion-icon slot="end" :icon="arrowForward" />
+            </ion-button>
+          </form>
+
+          <div class="separateur"><span>ou</span></div>
+
+          <ion-button
+            expand="block"
             fill="outline"
-            class="champ"
-          />
-          <ion-input
-            v-model="telephone"
-            type="tel"
-            label="Téléphone"
-            label-placement="floating"
-            fill="outline"
-            class="champ"
-          />
-          <ion-input
-            v-model="plaqueDefaut"
-            label="Plaque (ex : 1234 TBA)"
-            label-placement="floating"
-            fill="outline"
-            class="champ"
-          />
-        </template>
+            class="btn-google"
+            :disabled="chargement"
+            @click="avecGoogle"
+          >
+            <ion-icon slot="start" :icon="logoGoogle" />
+            Continuer avec Google
+          </ion-button>
+        </div>
 
-        <!-- Champs communs -->
-        <ion-input
-          v-model="email"
-          type="email"
-          label="E-mail"
-          label-placement="floating"
-          fill="outline"
-          class="champ"
-        />
-        <ion-input
-          v-model="motDePasse"
-          type="password"
-          label="Mot de passe"
-          label-placement="floating"
-          fill="outline"
-          class="champ"
-        >
-          <ion-input-password-toggle slot="end" />
-        </ion-input>
-
-        <ion-button
-          v-if="mode === 'connexion'"
-          fill="clear"
-          size="small"
-          @click="motDePasseOublie"
-        >
-          Mot de passe oublié ?
-        </ion-button>
-
-        <ion-text color="danger" v-if="erreur"><p>{{ erreur }}</p></ion-text>
-        <ion-text color="success" v-if="info"><p>{{ info }}</p></ion-text>
-
-        <ion-button type="submit" expand="block" :disabled="chargement">
-          {{ mode === "connexion" ? "Se connecter" : "Créer mon compte" }}
-        </ion-button>
-      </form>
-
-      <p class="separateur">ou</p>
-      <ion-button expand="block" fill="outline" :disabled="chargement" @click="avecGoogle">
-        <ion-icon slot="start" :icon="logoGoogle" />
-        Continuer avec Google
-      </ion-button>
+        <p class="pied">
+          {{ mode === "connexion" ? "Pas encore de compte ?" : "Déjà inscrit ?" }}
+          <button
+            type="button"
+            class="lien lien-fort"
+            @click="mode = mode === 'connexion' ? 'inscription' : 'connexion'"
+          >
+            {{ mode === "connexion" ? "Créer un compte" : "Se connecter" }}
+          </button>
+        </p>
       </div>
     </ion-content>
   </ion-page>
@@ -97,16 +148,22 @@
 import {
   IonPage,
   IonContent,
-  IonSegment,
-  IonSegmentButton,
-  IonLabel,
   IonInput,
   IonInputPasswordToggle,
   IonButton,
   IonText,
   IonIcon,
 } from "@ionic/vue";
-import { carSportOutline, logoGoogle } from "ionicons/icons";
+import {
+  carSportOutline,
+  logoGoogle,
+  personOutline,
+  callOutline,
+  carOutline,
+  mailOutline,
+  lockClosedOutline,
+  arrowForward,
+} from "ionicons/icons";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { FirebaseError } from "firebase/app";
@@ -202,29 +259,5 @@ async function motDePasseOublie() {
 }
 </script>
 
-<style scoped>
-.entete {
-  text-align: center;
-  margin: 40px 0 20px;
-}
-.entete h1 {
-  margin: 4px 0 0;
-  font-weight: 700;
-  color: var(--ion-color-primary);
-}
-.logo {
-  font-size: 56px;
-  color: var(--ion-color-primary);
-}
-ion-segment {
-  margin-bottom: 8px;
-}
-.champ {
-  margin-top: 12px;
-}
-.separateur {
-  text-align: center;
-  color: var(--ion-color-medium);
-  margin: 16px 0 8px;
-}
-</style>
+<!-- Le CSS de cette page est dans src/theme/login.css -->
+<style scoped src="../theme/login.css"></style>

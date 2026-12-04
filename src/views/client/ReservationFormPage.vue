@@ -1,100 +1,228 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar color="primary">
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="barre">
         <ion-buttons slot="start">
-          <ion-back-button default-href="/client/places" />
+          <ion-back-button default-href="/client/places" text="" />
         </ion-buttons>
-        <ion-title>Réserver</ion-title>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="ion-padding">
-      <div v-if="chargementPlace" class="vide">
-        <ion-spinner />
-      </div>
-
-      <div v-else-if="!place || place.statut !== 'libre'" class="vide">
-        <p>Place plus disponible.</p>
-        <ion-button fill="outline" @click="router.replace('/client/places')">Autres places</ion-button>
-      </div>
-
-      <template v-else>
-        <div class="carte">
-          <p class="titre-place">Place {{ place.numero }}</p>
-          <p class="aide">{{ place.zone }} · {{ tarifTexte }}</p>
+    <ion-content class="fond">
+      <div class="conteneur">
+        <!-- Chargement -->
+        <div v-if="chargementPlace" class="etat">
+          <ion-spinner name="crescent" />
         </div>
 
-        <form @submit.prevent="confirmer">
-          <ion-input
-            v-model="dateArrivee"
-            type="datetime-local"
-            :min="dateMin"
-            :max="dateMax"
-            label="Arrivée"
-            label-placement="stacked"
-            fill="outline"
-            class="champ"
-          />
-          <ion-input
-            v-model="dateDepart"
-            type="datetime-local"
-            :min="dateArrivee"
-            label="Départ"
-            label-placement="stacked"
-            fill="outline"
-            class="champ"
-          />
-          <ion-input
-            v-model="plaque"
-            label="Plaque"
-            label-placement="stacked"
-            fill="outline"
-            placeholder="1234 TBA"
-            class="champ"
-          />
-
-          <div class="carte centre">
-            <template v-if="dureeHeures > 0">
-              <p class="aide">Estimation · {{ dureeTexte }}</p>
-              <p class="montant">{{ formatTarif(prixEstime) }}</p>
-              <p v-if="place.tarif_horaire > 0" class="aide">{{ resumerRegles(reglesPlace) }}</p>
-            </template>
-            <ion-text v-else color="danger"><p>Le départ doit suivre l'arrivée.</p></ion-text>
-          </div>
-
-          <div class="carte">
-            <div class="ligne">
-              <span>Pièce d'identité</span>
-              <KycStatusBadge :statut="profile?.kyc_statut" />
-            </div>
-            <ion-text color="danger" v-if="profile?.kyc_statut === 'refuse' && profile?.kyc_motif_refus">
-              <p>{{ profile.kyc_motif_refus }}</p>
-            </ion-text>
-            <p v-if="profile?.kyc_statut === 'en_attente'" class="aide">Accès au parking après validation.</p>
-            <ion-button
-              v-if="doitEnvoyerPiece"
-              expand="block"
-              fill="outline"
-              :disabled="envoiPiece"
-              @click="ajouterPiece"
-            >
-              <ion-spinner v-if="envoiPiece" name="crescent" />
-              <span v-else>{{ profile?.kyc_statut === "refuse" ? "Renvoyer ma pièce" : "Ajouter ma pièce" }}</span>
-            </ion-button>
-          </div>
-
-          <ion-text color="warning" v-if="limiteAtteinte">
-            <p>Limite de {{ MAX_RESERVATIONS_ACTIVES }} réservations en cours atteinte.</p>
-          </ion-text>
-          <ion-text color="danger" v-if="erreur"><p>{{ erreur }}</p></ion-text>
-
-          <ion-button type="submit" expand="block" :disabled="chargement || doitEnvoyerPiece || limiteAtteinte">
-            <ion-spinner v-if="chargement" name="crescent" />
-            <span v-else>Confirmer</span>
+        <!-- Place plus disponible -->
+        <div v-else-if="!place || place.statut !== 'libre'" class="etat etat-carte">
+          <div class="etat-icone"><ion-icon :icon="carOutline" /></div>
+          <p class="etat-titre">Place plus disponible</p>
+          <p class="aide">Elle vient d'être réservée ou n'existe plus.</p>
+          <ion-button class="btn-secondaire" @click="router.replace('/client/places')">
+            Voir les autres places
           </ion-button>
-        </form>
-      </template>
+        </div>
+
+        <template v-else>
+          <!-- ===== En-tête de page ===== -->
+          <header class="entete">
+            <span class="pastille-claire">
+              <ion-icon :icon="locationOutline" />
+              Réservation
+            </span>
+            <h1 class="titre">Réserver la place {{ place.numero }}</h1>
+            <p class="sous-titre">Choisissez vos horaires, vérifiez votre véhicule, et c'est parti.</p>
+
+            <!-- Étapes -->
+            <div class="etapes">
+              <div v-for="(e, i) in etapes" :key="e.texte" :class="['etape', { ok: e.ok }]">
+                <span class="etape-rond">
+                  <ion-icon v-if="e.ok" :icon="checkmark" />
+                  <span v-else>{{ i + 1 }}</span>
+                </span>
+                <span class="etape-texte">{{ e.texte }}</span>
+              </div>
+            </div>
+            <div class="progression">
+              <div class="progression-barre" :style="{ width: (etapesOk / 3) * 100 + '%' }" />
+            </div>
+          </header>
+
+          <form class="grille" @submit.prevent="confirmer">
+            <!-- 1. La place -->
+            <section class="bloc-place">
+              <span class="pastille">{{ place.zone }}</span>
+              <p class="place-libelle">Votre place</p>
+              <p class="place-numero">{{ place.numero }}</p>
+              <p class="place-tarif">{{ tarifTexte }}</p>
+            </section>
+
+            <!-- 2. Horaires -->
+            <section class="bloc bloc-quand">
+              <div class="bloc-entete">
+                <span class="bloc-icone"><ion-icon :icon="calendarOutline" /></span>
+                <div>
+                  <h2 class="bloc-titre">Horaires</h2>
+                  <p class="bloc-sous-titre">Quand arrivez-vous et repartez-vous ?</p>
+                </div>
+              </div>
+
+              <div class="deux-champs">
+                <ion-input
+                  v-model="dateArrivee"
+                  type="datetime-local"
+                  :min="dateMin"
+                  :max="dateMax"
+                  label="Arrivée"
+                  label-placement="stacked"
+                  fill="outline"
+                  class="champ"
+                />
+                <ion-input
+                  v-model="dateDepart"
+                  type="datetime-local"
+                  :min="dateArrivee"
+                  label="Départ"
+                  label-placement="stacked"
+                  fill="outline"
+                  class="champ"
+                />
+              </div>
+
+              <p class="mini-libelle">Durée rapide</p>
+              <div class="puces">
+                <button
+                  v-for="d in dureesRapides"
+                  :key="d.heures"
+                  type="button"
+                  :class="['puce', { active: dureeHeures === d.heures }]"
+                  @click="choisirDuree(d.heures)"
+                >
+                  {{ d.texte }}
+                </button>
+              </div>
+            </section>
+
+            <!-- 3. Véhicule -->
+            <section class="bloc bloc-vehicule">
+              <div class="bloc-entete">
+                <span class="bloc-icone"><ion-icon :icon="carOutline" /></span>
+                <div>
+                  <h2 class="bloc-titre">Véhicule</h2>
+                  <p class="bloc-sous-titre">La plaque sera vérifiée à l'entrée.</p>
+                </div>
+              </div>
+
+              <ion-input
+                v-model="plaque"
+                label="Plaque d'immatriculation"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="1234 TBA"
+                class="champ"
+              />
+
+              <!-- Aperçu façon plaque -->
+              <div class="plaque">
+                <span class="plaque-bande">MG</span>
+                <span class="plaque-texte">{{ plaqueAffichee }}</span>
+              </div>
+            </section>
+
+            <!-- 4. Pièce d'identité -->
+            <section :class="['bloc', 'bloc-kyc', { 'kyc-a-faire': doitEnvoyerPiece }]">
+              <div class="bloc-entete">
+                <span class="bloc-icone"><ion-icon :icon="idCardOutline" /></span>
+                <div class="bloc-entete-texte">
+                  <h2 class="bloc-titre">Pièce d'identité</h2>
+                  <p class="bloc-sous-titre">CIN ou permis de conduire</p>
+                </div>
+                <KycStatusBadge :statut="profile?.kyc_statut" />
+              </div>
+
+              <p
+                v-if="profile?.kyc_statut === 'refuse' && profile?.kyc_motif_refus"
+                class="message message-erreur"
+              >
+                Motif du refus : {{ profile.kyc_motif_refus }}
+              </p>
+              <p v-if="profile?.kyc_statut === 'en_attente'" class="message message-info">
+                Vous pouvez réserver. L'accès au parking sera autorisé après validation.
+              </p>
+              <p v-if="profile?.kyc_statut === 'valide'" class="message message-ok">
+                Identité vérifiée, tout est prêt.
+              </p>
+
+              <ion-button
+                v-if="doitEnvoyerPiece"
+                expand="block"
+                class="btn-secondaire"
+                :disabled="envoiPiece"
+                @click="ajouterPiece"
+              >
+                <ion-spinner v-if="envoiPiece" name="crescent" />
+                <span v-else>{{ profile?.kyc_statut === "refuse" ? "Renvoyer ma pièce" : "Ajouter ma pièce" }}</span>
+              </ion-button>
+            </section>
+
+            <!-- 5. Résumé + validation -->
+            <section class="bloc-resume">
+              <h2 class="resume-titre">Récapitulatif</h2>
+
+              <div class="resume-ligne">
+                <span><ion-icon :icon="timeOutline" /> Arrivée</span>
+                <strong>{{ dateLisible(dateArrivee) }}</strong>
+              </div>
+              <div class="resume-ligne">
+                <span><ion-icon :icon="timeOutline" /> Départ</span>
+                <strong>{{ dateLisible(dateDepart) }}</strong>
+              </div>
+              <div class="resume-ligne">
+                <span><ion-icon :icon="carOutline" /> Véhicule</span>
+                <strong>{{ plaqueAffichee }}</strong>
+              </div>
+              <div class="resume-ligne">
+                <span><ion-icon :icon="calendarOutline" /> Durée</span>
+                <strong>{{ dureeHeures > 0 ? dureeTexte : "—" }}</strong>
+              </div>
+
+              <div class="total">
+                <div>
+                  <p class="resume-libelle">Total estimé</p>
+                  <p class="montant">{{ dureeHeures > 0 ? formatTarif(prixEstime) : "—" }}</p>
+                </div>
+                <span class="total-icone"><ion-icon :icon="walletOutline" /></span>
+              </div>
+
+              <p v-if="dureeHeures > 0 && place.tarif_horaire > 0" class="resume-regles">
+                {{ resumerRegles(reglesPlace) }}
+              </p>
+              <p class="resume-regles">Paiement à la sortie, selon la durée réelle.</p>
+
+              <p v-if="dureeHeures <= 0" class="message message-erreur">Le départ doit suivre l'arrivée.</p>
+              <p v-if="limiteAtteinte" class="message message-alerte">
+                Limite de {{ MAX_RESERVATIONS_ACTIVES }} réservations en cours atteinte.
+              </p>
+              <p v-if="erreur" class="message message-erreur">{{ erreur }}</p>
+
+              <ion-button
+                type="submit"
+                expand="block"
+                class="btn-principal"
+                :disabled="chargement || doitEnvoyerPiece || limiteAtteinte"
+              >
+                <ion-spinner v-if="chargement" name="crescent" />
+                <template v-else>
+                  Confirmer la réservation
+                  <ion-icon slot="end" :icon="arrowForward" />
+                </template>
+              </ion-button>
+            </section>
+          </form>
+        </template>
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -103,8 +231,8 @@
 import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent,
-  IonInput, IonButton, IonText, IonSpinner,
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent,
+  IonInput, IonButton, IonSpinner,
 } from "@ionic/vue";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase/config";
@@ -117,6 +245,17 @@ import { MAX_RESERVATIONS_ACTIVES, RESERVATION_MAX_AVANCE_H } from "@/config/reg
 import { estimerPrix, reglesDeZone, resumerRegles } from "@/utils/tarification";
 import { formatTarif } from "@/utils/format";
 import { useTarification } from "@/composables/useTarification";
+import { IonIcon } from "@ionic/vue";
+import {
+  calendarOutline,
+  carOutline,
+  idCardOutline,
+  checkmark,
+  timeOutline,
+  walletOutline,
+  arrowForward,
+  locationOutline,
+} from "ionicons/icons";
 
 const route = useRoute();
 const router = useRouter();
@@ -300,18 +439,49 @@ async function confirmer() {
     chargement.value = false;
   }
 }
+
+
+// ---------- 5. Aides à l'affichage (design) ----------
+// Raccourcis de durée : le départ = arrivée + n heures
+const dureesRapides = [
+  { heures: 1, texte: "1 h" },
+  { heures: 2, texte: "2 h" },
+  { heures: 4, texte: "4 h" },
+  { heures: 8, texte: "8 h" },
+  { heures: 24, texte: "1 jour" },
+];
+
+function choisirDuree(heures: number) {
+  const debut = new Date(dateArrivee.value).getTime();
+  if (isNaN(debut)) return;
+  dateDepart.value = versDatetimeLocal(new Date(debut + heures * 3600000));
+}
+
+// Dates lisibles pour le résumé : "jeu. 4 déc., 14:30"
+function dateLisible(valeur: string): string {
+  const d = new Date(valeur);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleString("fr-FR", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+// Aperçu de la plaque
+const plaqueAffichee = computed(() => plaque.value.trim().toUpperCase() || "1234 TBA");
+
+// Étapes cochées dans l'en-tête
+const etapes = computed(() => [
+  { texte: "Horaires", ok: dureeHeures.value > 0 },
+  { texte: "Véhicule", ok: plaque.value.trim() !== "" },
+  { texte: "Identité", ok: !doitEnvoyerPiece.value },
+]);
+const etapesOk = computed(() => etapes.value.filter((e) => e.ok).length);
+
 </script>
 
-<style scoped>
-.titre-place {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-.aide {
-  margin: 4px 0;
-}
-.ligne {
-  margin-bottom: 8px;
-}
-</style>
+<!-- Le CSS de cette page est dans src/theme/reservation-form.css -->
+<style scoped src="@/theme/reservation-form.css"></style>

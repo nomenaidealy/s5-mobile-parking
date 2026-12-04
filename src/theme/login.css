@@ -1,0 +1,293 @@
+/* src/theme/login.css — styles de la page de connexion (LoginPage.vue)
+   - Téléphone (moins de 768 px) : une colonne, comme une appli mobile
+   - Ordinateur / tablette (768 px et plus) : deux colonnes, la page prend la place */
+
+/* ---------- Couleurs de la page ---------- */
+.fond {
+  --mp-navy: #26314f;      /* bleu nuit : titres, bouton principal */
+  --mp-navy-soft: #4a5579; /* bleu nuit clair : survol */
+  --mp-lime: #b8f23c;      /* vert citron : petite touche d'accent */
+  --mp-muted: #7a8199;     /* gris : textes secondaires */
+  --mp-border: #dde1ec;    /* gris clair : bordures */
+
+  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}
+
+/* ======================================================================
+   TÉLÉPHONE (par défaut)
+   ====================================================================== */
+.conteneur {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38, 49, 79, 0.06);
+}
+
+.titre {
+  position: relative;
+  display: inline-block;
+  margin: 14px 0 0;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--mp-navy);
+}
+
+.tag {
+  position: absolute;
+  right: -40px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.aide {
+  max-width: 290px;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mp-muted);
+}
+
+.image-hero {
+  display: block;
+  width: 100%;
+  height: 180px;
+  margin-top: 18px;
+  object-fit: cover;          /* remplit le cadre sans déformer la photo */
+  object-position: center 60%;
+  border-radius: 24px;        /* coins arrondis comme la carte */
+  box-shadow: 0 16px 30px rgba(38, 49, 79, 0.16);
+}
+
+/* ---------- Carte ---------- */
+.carte {
+  position: relative;
+  background: #ffffff;
+  border: none;
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(38, 49, 79, 0.08), 0 2px 6px rgba(38, 49, 79, 0.04);
+}
+
+/* Onglets en pilule */
+.onglets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #eef0f7;
+  margin-bottom: 18px;
+}
+
+.onglet {
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mp-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.onglet.actif {
+  background: var(--mp-navy);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(38, 49, 79, 0.25);
+}
+
+/* Champs */
+.champ {
+  --border-radius: 14px;
+  --border-color: var(--mp-border);
+  --highlight-color-focused: var(--mp-navy);
+  --placeholder-color: var(--mp-muted);
+  --placeholder-opacity: 1;
+  color: var(--mp-navy);
+  margin-bottom: 12px;
+}
+
+.champ ion-icon[slot="start"] {
+  color: var(--mp-muted);
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+/* Liens */
+.lien-droite {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 4px;
+}
+
+.lien {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--mp-navy-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lien-fort {
+  color: var(--mp-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Messages */
+.message {
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.message.erreur {
+  background: #fdecec;
+}
+
+.message.info {
+  background: #eaf7ee;
+}
+
+/* Boutons */
+.btn-principal {
+  --background: var(--mp-navy);
+  --color: #ffffff;
+  --background-activated: var(--mp-navy-soft);
+  --background-hover: var(--mp-navy-soft);
+  --border-radius: 999px;
+  --box-shadow: 0 10px 20px rgba(38, 49, 79, 0.22);
+  height: 52px;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.btn-google {
+  --border-radius: 999px;
+  --border-color: var(--mp-border);
+  --color: var(--mp-navy);
+  height: 50px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Séparateur "ou" */
+.separateur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--mp-muted);
+  font-size: 12px;
+}
+
+.separateur::before,
+.separateur::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e4e7ef;
+}
+
+/* Pied de page */
+.pied {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+/* ======================================================================
+   ORDINATEUR / TABLETTE (écran de 768 px et plus)
+   Ces règles REMPLACENT celles du haut, seulement sur grand écran.
+   ====================================================================== */
+@media (min-width: 768px) {
+  /* La page s'élargit : deux colonnes centrées dans l'écran */
+  .conteneur {
+    max-width: 1080px;
+    min-height: 100vh;
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 1fr 440px; /* gauche : texte + photo, droite : formulaire */
+    grid-template-rows: auto auto;
+    column-gap: 64px;
+    align-content: center; /* tout est centré verticalement */
+    align-items: center;
+  }
+
+  /* Colonne de gauche : texte aligné à gauche, grande photo */
+  .entete {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-items: flex-start;
+    text-align: left;
+    margin: 0;
+  }
+
+  .titre {
+    font-size: 52px;
+  }
+
+  .aide {
+    max-width: 420px;
+    margin: 12px 0 0;
+    font-size: 16px;
+  }
+
+  .image-hero {
+    height: 340px;
+    margin-top: 28px;
+    border-radius: 32px;
+  }
+
+  /* Colonne de droite : le formulaire, puis le lien du bas */
+  .carte {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    padding: 32px;
+  }
+
+  .pied {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+}

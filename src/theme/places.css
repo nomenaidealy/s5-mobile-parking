@@ -1,0 +1,265 @@
+/* src/theme/places.css — page "Places" (ExplorePlacesPage.vue)
+   Même style que la page de connexion.
+   - Téléphone : une colonne
+   - Tablette : 2 cartes par ligne
+   - Ordinateur : 3 cartes par ligne, page centrée */
+
+/* ---------- Couleurs ---------- */
+.fond {
+  --mp-navy: #26314f;
+  --mp-navy-soft: #4a5579;
+  --mp-lime: #b8f23c;
+  --mp-muted: #7a8199;
+  --mp-border: #dde1ec;
+
+  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}
+
+/* ======================================================================
+   TÉLÉPHONE (par défaut)
+   ====================================================================== */
+.conteneur {
+  max-width: 1100px;
+  margin: 0 auto;
+  /* env(safe-area-inset-top) : laisse la place à la barre d'état Android */
+  padding: calc(env(safe-area-inset-top) + 20px) 20px 32px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  margin-bottom: 18px;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38, 49, 79, 0.06);
+}
+
+.titre {
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--mp-navy);
+}
+
+.aide {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+/* ---------- Statistiques : carte bleu nuit ---------- */
+.stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  box-shadow: 0 16px 30px rgba(38, 49, 79, 0.22);
+  margin-bottom: 20px;
+}
+
+.stat-valeur {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mp-lime);
+}
+
+.stat-total {
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.stat-libelle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.stat-occupation {
+  flex: 1;
+  max-width: 180px;
+}
+
+.stat-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.stat-ligne .stat-libelle {
+  margin: 0;
+}
+
+.stat-pourcent {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Barre de progression : vert citron, rouge si presque plein */
+.barre {
+  height: 8px;
+  border-radius: 999px;
+  --background: rgba(255, 255, 255, 0.15);
+  --progress-background: var(--mp-lime);
+}
+
+.barre.pleine {
+  --progress-background: #ff6b6b;
+}
+
+/* ---------- Filtres en pilules (défilent horizontalement) ---------- */
+.filtres {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  margin: 0 -2px 8px;
+  scrollbar-width: none; /* cache la barre de défilement */
+}
+
+.filtres::-webkit-scrollbar {
+  display: none;
+}
+
+.filtre {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--mp-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--mp-navy-soft);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filtre.actif {
+  background: var(--mp-navy);
+  border-color: var(--mp-navy);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(38, 49, 79, 0.2);
+}
+
+/* ---------- Liste ---------- */
+.compteur {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: 1fr; /* une carte par ligne sur téléphone */
+  gap: 12px;
+}
+
+/* ---------- États : chargement, erreur, vide ---------- */
+.centre {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.message-erreur {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.vide {
+  text-align: center;
+  margin-top: 40px;
+  padding: 32px 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.vide-icone {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+  font-size: 30px;
+}
+
+.vide-titre {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.vide-texte {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+/* ======================================================================
+   TABLETTE (600 px et plus) : 2 cartes par ligne
+   ====================================================================== */
+@media (min-width: 600px) {
+  .grille {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ======================================================================
+   ORDINATEUR (1024 px et plus) : 3 cartes par ligne, plus d'espace
+   ====================================================================== */
+@media (min-width: 1024px) {
+  .conteneur {
+    padding: 40px;
+  }
+
+  .titre {
+    font-size: 42px;
+  }
+
+  .aide {
+    font-size: 16px;
+  }
+
+  .stats {
+    padding: 28px 32px;
+  }
+
+  .stat-valeur {
+    font-size: 52px;
+  }
+
+  .stat-occupation {
+    max-width: 320px;
+  }
+
+  .grille {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}

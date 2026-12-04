@@ -1,99 +1,192 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar color="primary">
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="barre">
         <ion-buttons slot="start">
-          <ion-back-button default-href="/client/reservations" />
+          <ion-back-button default-href="/client/reservations" text="" />
         </ion-buttons>
-        <ion-title>Réservation</ion-title>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="ion-padding">
-      <div v-if="loading" class="vide">
-        <ion-spinner />
+    <ion-content class="fond">
+      <div class="conteneur">
+        <!-- Chargement -->
+        <div v-if="loading" class="etat">
+          <ion-spinner name="crescent" />
+        </div>
+
+        <!-- Introuvable -->
+        <div v-else-if="!reservation" class="etat etat-carte">
+          <div class="etat-icone"><ion-icon :icon="qrCodeOutline" /></div>
+          <p class="etat-titre">Réservation introuvable</p>
+          <ion-button class="btn-secondaire" router-link="/client/reservations">
+            Mes réservations
+          </ion-button>
+        </div>
+
+        <div v-else class="grille">
+          <!-- ===================== TITRE (hors de la carte) ===================== -->
+          <header class="entete">
+            <div class="entete-ligne">
+              <span class="pastille">
+                <ion-icon :icon="qrCodeOutline" />
+                Ma réservation
+              </span>
+              <ReservationStatusBadge :statut="reservation.statut" />
+            </div>
+
+            <h1 :class="['titre', { 'titre-barre': reservation.statut === 'annulee' || reservation.statut === 'expiree' }]">
+              Place <span class="titre-numero">{{ reservation.place_numero }}</span>
+            </h1>
+
+            <div class="entete-infos">
+              <span class="info">
+                <ion-icon :icon="calendarOutline" />
+                {{ formatDateTime(reservation.date_debut_prevue) }}
+              </span>
+              <span class="plaque">{{ reservation.plaque_vehicule }}</span>
+            </div>
+          </header>
+
+          <!-- ===================== CARTE QR / CHRONO / REÇU ===================== -->
+          <section :class="['billet', `billet-${reservation.statut}`]">
+            <div class="billet-bas">
+              <!-- RÉSERVÉE : QR Code -->
+              <template v-if="reservation.statut === 'reservee'">
+                <div class="qr-cadre">
+                  <img v-if="qrImage" :src="qrImage" alt="QR Code d'accès" class="qr" />
+                  <ion-spinner v-else name="crescent" />
+                </div>
+                <p class="bas-titre">Présentez ce QR Code à l'entrée</p>
+
+                <div class="fenetre">
+                  <ion-icon :icon="enterOutline" />
+                  <span>Entrée entre <strong>{{ heureDebutEntree }}</strong> et <strong>{{ heureLimite }}</strong></span>
+                </div>
+
+                <p v-if="profile?.kyc_statut !== 'valide'" class="message message-alerte">
+                  <ion-icon :icon="warningOutline" />
+                  Pièce d'identité non validée : l'entrée sera refusée.
+                </p>
+              </template>
+
+              <!-- EN COURS : chronomètre -->
+              <template v-else-if="reservation.statut === 'en_cours'">
+                <p class="bas-libelle">Stationnement en cours</p>
+                <p :class="['chrono', { 'chrono-depasse': depassement }]">{{ chrono }}</p>
+
+                <div class="avancement">
+                  <div
+                    :class="['avancement-barre', { depasse: depassement }]"
+                    :style="{ width: progression + '%' }"
+                  />
+                </div>
+                <div class="avancement-legende">
+                  <span>Entrée {{ formatDateTime(reservation.heure_entree_reelle) }}</span>
+                  <span v-if="heureFinPrevue">Fin prévue {{ heureFinPrevue }}</span>
+                </div>
+
+                <p v-if="depassement" class="message message-alerte">
+                  <ion-icon :icon="warningOutline" />
+                  Durée prévue dépassée : un supplément peut s'appliquer.
+                </p>
+              </template>
+
+              <!-- TERMINÉE : reçu -->
+              <template v-else-if="reservation.statut === 'terminee'">
+                <div class="recu-icone"><ion-icon :icon="receiptOutline" /></div>
+                <p class="bas-libelle">Total payé</p>
+                <p class="montant">{{ formatTarif(reservation.montant_total) }}</p>
+
+                <div class="recu">
+                  <div v-if="reservation.heures_facturees !== undefined" class="recu-ligne">
+                    <span>
+                      {{ reservation.heures_facturees }} h
+                      <template v-if="reservation.tarif_horaire"> × {{ formatTarif(reservation.tarif_horaire) }}</template>
+                    </span>
+                    <span v-if="reservation.tarif_horaire">
+                      {{ formatTarif(reservation.heures_facturees * reservation.tarif_horaire) }}
+                    </span>
+                  </div>
+                  <div v-if="reservation.majoration" class="recu-ligne">
+                    <span>Dépassement</span>
+                    <span>+ {{ formatTarif(reservation.majoration) }}</span>
+                  </div>
+                  <div v-if="reservation.mode_paiement" class="recu-ligne">
+                    <span>Paiement</span>
+                    <span>{{ LIBELLES_PAIEMENT[reservation.mode_paiement] }}</span>
+                  </div>
+                </div>
+              </template>
+
+              <!-- EXPIRÉE -->
+              <template v-else-if="reservation.statut === 'expiree'">
+                <div class="etat-icone icone-orange"><ion-icon :icon="timeOutline" /></div>
+                <p class="bas-titre">Réservation expirée</p>
+                <p class="bas-texte">Aucune arrivée avant {{ heureLimite }}. La place a été libérée.</p>
+              </template>
+
+              <!-- ANNULÉE -->
+              <template v-else-if="reservation.statut === 'annulee'">
+                <div class="etat-icone icone-rouge"><ion-icon :icon="closeCircleOutline" /></div>
+                <p class="bas-titre">Réservation annulée</p>
+                <p class="bas-texte">Ce QR Code n'est plus valable.</p>
+              </template>
+            </div>
+          </section>
+
+          <!-- ===================== DÉTAILS ===================== -->
+          <section class="colonne">
+            <div class="details">
+              <h2 class="details-titre">Détails</h2>
+
+              <div class="detail">
+                <span class="detail-icone"><ion-icon :icon="calendarOutline" /></span>
+                <span class="detail-libelle">Arrivée prévue</span>
+                <span class="detail-valeur">{{ formatDateTime(reservation.date_debut_prevue) }}</span>
+              </div>
+              <div class="detail">
+                <span class="detail-icone"><ion-icon :icon="hourglassOutline" /></span>
+                <span class="detail-libelle">Durée prévue</span>
+                <span class="detail-valeur">{{ formatDureePrevue(reservation.duree_prevue_heures) }}</span>
+              </div>
+              <div class="detail">
+                <span class="detail-icone"><ion-icon :icon="carOutline" /></span>
+                <span class="detail-libelle">Véhicule</span>
+                <span class="detail-valeur">{{ reservation.plaque_vehicule }}</span>
+              </div>
+              <div v-if="reservation.heure_sortie_reelle" class="detail">
+                <span class="detail-icone"><ion-icon :icon="exitOutline" /></span>
+                <span class="detail-libelle">Sortie</span>
+                <span class="detail-valeur">{{ formatDateTime(reservation.heure_sortie_reelle) }}</span>
+              </div>
+              <div v-if="reservation.regles_tarif" class="detail detail-tarif">
+                <span class="detail-icone icone-lime"><ion-icon :icon="pricetagOutline" /></span>
+                <div class="detail-bloc">
+                  <span class="detail-libelle">Tarif garanti</span>
+                  <span class="detail-valeur">
+                    {{ formatTarif(reservation.regles_tarif.tarif_horaire) }} / h
+                  </span>
+                  <span class="detail-regles">{{ resumerRegles(reservation.regles_tarif) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <p v-if="erreur" class="message message-erreur">{{ erreur }}</p>
+
+            <ion-button
+              v-if="reservation.statut === 'reservee'"
+              expand="block"
+              class="btn-annuler"
+              :disabled="annulation"
+              @click="confirmerAnnulation"
+            >
+              <ion-spinner v-if="annulation" name="crescent" />
+              <span v-else>Annuler la réservation</span>
+            </ion-button>
+          </section>
+        </div>
       </div>
-      <div v-else-if="!reservation" class="vide">
-        <p>Réservation introuvable.</p>
-        <ion-button fill="outline" router-link="/client/reservations">Retour</ion-button>
-      </div>
-
-      <template v-else>
-        <div class="entete">
-          <p class="titre-section">Place</p>
-          <p class="numero">{{ reservation.place_numero }}</p>
-          <ReservationStatusBadge :statut="reservation.statut" />
-        </div>
-
-        <div v-if="reservation.statut === 'reservee'" class="carte centre">
-          <img v-if="qrImage" :src="qrImage" alt="QR Code d'accès" class="qr" />
-          <ion-spinner v-else />
-          <p class="aide">Entrée entre {{ heureDebutEntree }} et {{ heureLimite }}</p>
-          <ion-text v-if="profile?.kyc_statut !== 'valide'" color="warning">
-            <p class="aide-forte">Pièce d'identité non validée : entrée refusée.</p>
-          </ion-text>
-        </div>
-
-        <div v-if="reservation.statut === 'en_cours'" class="carte centre">
-          <p class="titre-section">En cours</p>
-          <p class="chrono">{{ chrono }}</p>
-          <p class="aide">Entrée {{ formatDateTime(reservation.heure_entree_reelle) }}</p>
-        </div>
-
-        <div v-if="reservation.statut === 'terminee'" class="carte centre">
-          <p class="titre-section">Total</p>
-          <p class="montant">{{ formatTarif(reservation.montant_total) }}</p>
-          <p class="aide" v-if="reservation.heures_facturees !== undefined">
-            {{ reservation.heures_facturees }} h
-            <span v-if="reservation.tarif_horaire"> × {{ formatTarif(reservation.tarif_horaire) }}</span>
-            <span v-if="reservation.majoration"> + {{ formatTarif(reservation.majoration) }} dépassement</span>
-          </p>
-          <p class="aide" v-if="reservation.mode_paiement">{{ LIBELLES_PAIEMENT[reservation.mode_paiement] }}</p>
-        </div>
-
-        <div v-if="reservation.statut === 'expiree'" class="carte">
-          <ion-text color="warning"><p>Expirée : pas d'arrivée avant {{ heureLimite }}.</p></ion-text>
-        </div>
-
-        <ion-list lines="full" class="carte">
-          <ion-item>
-            <ion-label>Arrivée</ion-label>
-            <ion-note slot="end">{{ formatDateTime(reservation.date_debut_prevue) }}</ion-note>
-          </ion-item>
-          <ion-item>
-            <ion-label>Durée</ion-label>
-            <ion-note slot="end">{{ formatDureePrevue(reservation.duree_prevue_heures) }}</ion-note>
-          </ion-item>
-          <ion-item>
-            <ion-label>Véhicule</ion-label>
-            <ion-note slot="end">{{ reservation.plaque_vehicule }}</ion-note>
-          </ion-item>
-          <ion-item v-if="reservation.heure_sortie_reelle">
-            <ion-label>Sortie</ion-label>
-            <ion-note slot="end">{{ formatDateTime(reservation.heure_sortie_reelle) }}</ion-note>
-          </ion-item>
-          <ion-item v-if="reservation.regles_tarif">
-            <ion-label class="ion-text-wrap">
-              <p>Tarif garanti</p>
-              <p>{{ formatTarif(reservation.regles_tarif.tarif_horaire) }} / h · {{ resumerRegles(reservation.regles_tarif) }}</p>
-            </ion-label>
-          </ion-item>
-        </ion-list>
-
-        <ion-text color="danger" v-if="erreur"><p>{{ erreur }}</p></ion-text>
-
-        <ion-button
-          v-if="reservation.statut === 'reservee'"
-          expand="block"
-          color="danger"
-          fill="outline"
-          :disabled="annulation"
-          @click="confirmerAnnulation"
-        >
-          <ion-spinner v-if="annulation" name="crescent" />
-          <span v-else>Annuler</span>
-        </ion-button>
-      </template>
     </ion-content>
   </ion-page>
 </template>
@@ -102,10 +195,22 @@
 import { ref, computed, watch, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent,
-  IonList, IonItem, IonLabel, IonNote,
-  IonButton, IonSpinner, IonText, alertController,
+  IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent,
+  IonButton, IonSpinner, IonIcon, alertController,
 } from "@ionic/vue";
+import {
+  calendarOutline,
+  hourglassOutline,
+  carOutline,
+  exitOutline,
+  pricetagOutline,
+  timeOutline,
+  warningOutline,
+  closeCircleOutline,
+  receiptOutline,
+  enterOutline,
+  qrCodeOutline,
+} from "ionicons/icons";
 import { doc, onSnapshot } from "firebase/firestore";
 import QRCode from "qrcode";
 import { db } from "@/firebase/config";
@@ -228,6 +333,31 @@ async function annuler() {
   }
 }
 
+// ---------- 5. Aides à l'affichage (design) ----------
+// Fin prévue de la session en cours = entrée réelle + durée prévue
+const finPrevueMs = computed(() => {
+  const r = reservation.value;
+  if (!r?.heure_entree_reelle || !r.duree_prevue_heures) return null;
+  return r.heure_entree_reelle.toMillis() + r.duree_prevue_heures * 3600000;
+});
+
+const heureFinPrevue = computed(() => (finPrevueMs.value ? heureFormat(finPrevueMs.value) : ""));
+
+// Avancement de la session (0 à 100 %), se met à jour avec le chrono
+const progression = computed(() => {
+  void tick.value;
+  const r = reservation.value;
+  if (!r?.heure_entree_reelle || !finPrevueMs.value) return 0;
+  const debut = r.heure_entree_reelle.toMillis();
+  const pct = ((Date.now() - debut) / (finPrevueMs.value - debut)) * 100;
+  return Math.max(0, Math.min(100, Math.round(pct)));
+});
+
+const depassement = computed(() => {
+  void tick.value;
+  return finPrevueMs.value !== null && Date.now() > finPrevueMs.value;
+});
+
 // ---------- Nettoyage en quittant la page ----------
 onUnmounted(() => {
   stopReservation();
@@ -235,39 +365,5 @@ onUnmounted(() => {
 });
 </script>
 
-<style scoped>
-.entete {
-  text-align: center;
-  margin-bottom: 12px;
-}
-.entete .titre-section {
-  margin: 0;
-}
-.numero {
-  margin: 0 0 6px;
-  font-size: 2.6rem;
-  font-weight: 800;
-}
-.qr {
-  width: 100%;
-  max-width: 260px;
-  aspect-ratio: 1;
-  background: white;
-  border-radius: 8px;
-}
-.aide-forte {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.chrono {
-  margin: 4px 0;
-  font-size: 2.6rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ion-color-primary);
-}
-.titre-section {
-  margin-top: 0;
-}
-</style>
+<!-- Le CSS de cette page est dans src/theme/reservation-detail.css -->
+<style scoped src="@/theme/reservation-detail.css"></style>

@@ -1,0 +1,106 @@
+/* src/theme/placecard.css — carte d'une place (PlaceCard.vue) */
+
+.place {
+  --mp-navy: #26314f;
+  --mp-navy-soft: #4a5579;
+  --mp-lime: #b8f23c;
+  --mp-muted: #7a8199;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.place:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(38, 49, 79, 0.1);
+}
+
+/* ---------- Icône de zone ---------- */
+.place-icone {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+}
+
+.zone-soussol {
+  background: #e8ecf8;
+  color: #3d4f8f;
+}
+
+.zone-exterieur {
+  background: #fff4dc;
+  color: #b7791f;
+}
+
+.zone-vip {
+  background: var(--mp-navy);
+  color: var(--mp-lime);
+}
+
+.zone-electrique {
+  background: #eafbd2;
+  color: #4d8a0b;
+}
+
+/* ---------- Infos ---------- */
+.place-infos {
+  flex: 1;
+  min-width: 0;
+}
+
+.place-numero {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--mp-navy);
+}
+
+.place-zone {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--mp-muted);
+}
+
+.place-tarif {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mp-navy-soft);
+}
+
+/* ---------- Bouton ---------- */
+.place-bouton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(38, 49, 79, 0.2);
+  transition: background 0.2s;
+}
+
+.place-bouton:hover,
+.place-bouton:active {
+  background: var(--mp-navy-soft);
+}

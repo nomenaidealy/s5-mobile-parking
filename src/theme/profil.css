@@ -1,0 +1,461 @@
+/* src/theme/profil.css — page Profil (ClientProfilePage.vue)
+   - Téléphone : une colonne (carte identité, infos, pièce, déconnexion)
+   - Ordinateur (900 px et plus) : carte identité à gauche, formulaires à droite */
+
+/* ---------- Couleurs ---------- */
+.fond {
+  --mp-navy: #26314f;
+  --mp-navy-soft: #4a5579;
+  --mp-lime: #b8f23c;
+  --mp-lime-soft: #f1fcd9;
+  --mp-muted: #7a8199;
+  --mp-border: #dde1ec;
+
+  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}
+
+/* ======================================================================
+   TÉLÉPHONE (par défaut)
+   ====================================================================== */
+.conteneur {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 20px) 16px 32px;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy-soft);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38, 49, 79, 0.06);
+}
+
+.btn-icone {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mp-navy);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.colonne {
+  display: grid;
+  gap: 16px;
+}
+
+/* ===================== CARTE IDENTITÉ (bleu nuit) ===================== */
+.carte-profil {
+  position: relative;
+  padding: 26px 20px 22px;
+  border-radius: 28px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 20px 36px rgba(38, 49, 79, 0.22);
+}
+
+/* Halo vert citron décoratif */
+.carte-profil::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184, 242, 60, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.carte-profil > * {
+  position: relative;
+}
+
+.avatar {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  box-shadow: 0 0 0 6px rgba(184, 242, 60, 0.15);
+}
+
+.nom {
+  margin: 16px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.profil-infos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+
+.membre {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Plaque façon vraie plaque */
+.plaque-grande,
+.apercu-plaque {
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  margin: 18px auto 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.plaque-bande {
+  display: grid;
+  place-items: center;
+  padding: 0 8px;
+  background: var(--mp-navy-soft);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.plaque-texte {
+  padding: 6px 18px;
+  font-family: "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--mp-navy);
+}
+
+.apercu-plaque {
+  margin: 4px auto 0;
+  border: 2px solid var(--mp-navy);
+  box-shadow: 0 4px 10px rgba(38, 49, 79, 0.08);
+}
+
+.apercu-plaque .plaque-bande {
+  background: var(--mp-navy);
+}
+
+/* ===================== BLOCS BLANCS ===================== */
+.bloc {
+  padding: 18px;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+}
+
+.bloc-a-faire {
+  border: 2px dashed #f0b43c;
+}
+
+.bloc-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bloc-entete-texte {
+  flex: 1;
+}
+
+.bloc-icone {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 20px;
+}
+
+.bloc-titre {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.bloc-sous-titre {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+/* Champs */
+.champ {
+  --border-radius: 14px;
+  --border-color: var(--mp-border);
+  --highlight-color-focused: var(--mp-navy);
+  --placeholder-color: var(--mp-muted);
+  --placeholder-opacity: 1;
+  color: var(--mp-navy);
+  margin-bottom: 12px;
+}
+
+.champ ion-icon[slot="start"] {
+  color: var(--mp-muted);
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+/* ---------- Étapes de vérification ---------- */
+.etapes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.etape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.etape-rond {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.etape.faite {
+  color: var(--mp-navy);
+}
+
+.etape.faite .etape-rond {
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+}
+
+/* Étape en cours : petit halo qui pulse */
+.etape.actuelle .etape-rond {
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(184, 242, 60, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(184, 242, 60, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(184, 242, 60, 0); }
+}
+
+.etape-trait {
+  flex: 1;
+  height: 3px;
+  margin-bottom: 18px; /* aligné sur les ronds */
+  border-radius: 999px;
+  background: #eef0f7;
+}
+
+.etape-trait.fait {
+  background: var(--mp-lime);
+}
+
+/* ---------- Aperçu de la pièce ---------- */
+.apercu-cadre {
+  margin-top: 14px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #f5f6fa;
+}
+
+.apercu {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.apercu-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 26px 12px;
+  border: 2px dashed var(--mp-border);
+  border-radius: 18px;
+  color: var(--mp-muted);
+  font-size: 13px;
+}
+
+.apercu-vide ion-icon {
+  font-size: 30px;
+}
+
+/* ---------- Messages ---------- */
+.message {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.message-erreur {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.message-info {
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+}
+
+.message-ok {
+  background: #eaf7ee;
+  color: #1e7a3c;
+}
+
+/* ---------- Boutons ---------- */
+.btn-principal {
+  --background: var(--mp-navy);
+  --color: #ffffff;
+  --background-activated: var(--mp-navy-soft);
+  --background-hover: var(--mp-navy-soft);
+  --border-radius: 999px;
+  --box-shadow: 0 10px 20px rgba(38, 49, 79, 0.2);
+  height: 50px;
+  margin-top: 16px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.btn-secondaire {
+  --background: #eef0f7;
+  --background-activated: #e1e5f0;
+  --background-hover: #e1e5f0;
+  --color: var(--mp-navy);
+  --border-radius: 999px;
+  --box-shadow: none;
+  height: 48px;
+  margin-top: 14px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Déconnexion : ligne rouge discrète en bas */
+.deconnexion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  border: 1.5px solid #f3b4b4;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #b42318;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deconnexion:active {
+  background: #fdecec;
+}
+
+/* ---------- Chargement ---------- */
+.etat {
+  text-align: center;
+  margin-top: 60px;
+}
+
+/* ======================================================================
+   ORDINATEUR (900 px et plus) : carte identité à gauche, formulaires à droite
+   ====================================================================== */
+@media (min-width: 900px) {
+  .conteneur {
+    padding: 40px;
+  }
+
+  .grille {
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* La carte identité reste visible quand on fait défiler */
+  .carte-profil {
+    position: sticky;
+    top: 24px;
+    padding: 34px 24px 28px;
+  }
+
+  .avatar {
+    width: 104px;
+    height: 104px;
+    font-size: 38px;
+  }
+
+  .bloc {
+    padding: 24px;
+  }
+}

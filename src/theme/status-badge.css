@@ -1,0 +1,52 @@
+/* src/theme/status-badge.css — badge de statut d'une réservation (ReservationStatusBadge.vue) */
+
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+/* Confirmée : vert citron (couleur d'accent de l'appli) */
+.statut-reservee {
+  background: #b8f23c;
+  color: #26314f;
+}
+
+/* En cours : bleu nuit + point vert qui clignote */
+.statut-en_cours {
+  background: #26314f;
+  color: #b8f23c;
+}
+
+.statut-point {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b8f23c;
+  animation: pulse-badge 1.4s infinite;
+}
+
+@keyframes pulse-badge {
+  0% { box-shadow: 0 0 0 0 rgba(184, 242, 60, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(184, 242, 60, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(184, 242, 60, 0); }
+}
+
+/* Terminée : gris doux */
+.statut-terminee {
+  background: #eef0f7;
+  color: #4a5579;
+}
+
+/* Annulée : rouge doux */
+.statut-annulee {
+  background: #fdecec;
+  color: #b42318;
+}

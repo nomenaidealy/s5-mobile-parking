@@ -1,25 +1,27 @@
 <template>
-  <ion-badge :color="infos.couleur">{{ infos.texte }}</ion-badge>
+  <span :class="['statut', `statut-${statut}`]">
+    <span v-if="statut === 'en_cours'" class="statut-point" />
+    {{ texte }}
+  </span>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { IonBadge } from "@ionic/vue";
 import type { ReservationStatut } from "@/types/parking";
 
 const props = defineProps<{
   statut: ReservationStatut;
 }>();
 
-const correspondance: Record<ReservationStatut, { texte: string; couleur: string }> = {
-  reservee: { texte: "Confirmée", couleur: "primary" },
-  en_cours: { texte: "En cours", couleur: "success" },
-  terminee: { texte: "Terminée", couleur: "medium" },
-  annulee: { texte: "Annulée", couleur: "danger" },
-  expiree: { texte: "Expirée", couleur: "warning" },
+const textes: Record<ReservationStatut, string> = {
+  reservee: "Confirmée",
+  en_cours: "En cours",
+  terminee: "Terminée",
+  annulee: "Annulée",
+  expiree: "Expirée",
 };
 
-const infos = computed(
-  () => correspondance[props.statut] ?? { texte: "Inconnu", couleur: "medium" }
-);
+const texte = computed(() => textes[props.statut] ?? "Inconnu");
 </script>
+
+<style scoped src="@/theme/status-badge.css"></style>
