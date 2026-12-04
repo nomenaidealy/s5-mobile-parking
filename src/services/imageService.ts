@@ -13,8 +13,8 @@ export async function choisirImage(): Promise<string | null> {
             quality: 90,
             correctOrientation: true,
             promptLabelHeader: "Choisir une image",
-            promptLabelPhoto: "Prendre une photo",
-            promptLabelPicture: "Choisir dans la galerie",
+            promptLabelPhoto: "Choisir dans la galerie",
+            promptLabelPicture: "Prendre une photo",
             promptLabelCancel: "Annuler"
         });
         return (await photo).dataUrl ?? null;
