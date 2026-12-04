@@ -1,88 +1,101 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
-                <ion-title>Historique</ion-title>
-                <ion-buttons slot="end">
-                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
-                        <ion-icon slot="icon-only" :icon="logOutOutline" />
-                    </ion-button>
-                </ion-buttons>
-            </ion-toolbar>
-            <ion-toolbar>
-                <ion-segment v-model="periode">
-                    <ion-segment-button value="jour"><ion-label>Jour</ion-label></ion-segment-button>
-                    <ion-segment-button value="semaine"><ion-label>7 j</ion-label></ion-segment-button>
-                    <ion-segment-button value="mois"><ion-label>30 j</ion-label></ion-segment-button>
-                </ion-segment>
-            </ion-toolbar>
-        </ion-header>
+    <ion-page class="pro page-historique">
+        <ion-content :fullscreen="true" class="fond">
+            <div class="conteneur">
+                <header class="entete">
+                    <div class="entete-haut">
+                        <span class="pastille">
+                            <ion-icon :icon="receiptOutline" />
+                            Recette
+                        </span>
+                        <button class="btn-icone" aria-label="Se déconnecter" @click="seDeconnecter">
+                            <ion-icon :icon="logOutOutline" />
+                        </button>
+                    </div>
+                    <h1 class="titre">Historique</h1>
+                    <p class="aide">Les sessions terminées et ce qui a été encaissé.</p>
+                </header>
 
-        <ion-content class="ion-padding">
-            <div v-if="loading" class="vide">
-                <ion-spinner name="crescent" />
-            </div>
-
-            <template v-else>
-                <div class="carte centre">
-                    <p class="titre-section">Recette</p>
-                    <p class="montant">{{ formatTarif(recette) }}</p>
+                <div class="onglets">
+                    <button :class="['onglet', { actif: periode === 'jour' }]" @click="periode = 'jour'">Aujourd'hui</button>
+                    <button :class="['onglet', { actif: periode === 'semaine' }]" @click="periode = 'semaine'">7 jours</button>
+                    <button :class="['onglet', { actif: periode === 'mois' }]" @click="periode = 'mois'">30 jours</button>
                 </div>
 
-                <div class="stats">
-                    <div class="stat">
-                        <p class="stat-valeur">{{ sessions.length }}</p>
-                        <p class="stat-libelle">sessions</p>
-                    </div>
-                    <div class="stat">
-                        <p class="stat-valeur">{{ nbSansReservation }}</p>
-                        <p class="stat-libelle">tickets</p>
-                    </div>
-                </div>
+                <div v-if="loading" class="chargement"><ion-spinner name="crescent" /></div>
 
-                <p class="titre-section">Paiements</p>
-                <ion-list lines="full" class="carte">
-                    <ion-item v-for="ligne in parMode" :key="ligne.mode">
-                        <ion-label>{{ ligne.libelle }}</ion-label>
-                        <ion-note slot="end">{{ ligne.nombre }} · {{ formatTarif(ligne.montant) }}</ion-note>
-                    </ion-item>
-                    <ion-item v-if="totalMajorations > 0">
-                        <ion-label>Dont majorations</ion-label>
-                        <ion-note slot="end">{{ formatTarif(totalMajorations) }}</ion-note>
-                    </ion-item>
-                </ion-list>
+                <template v-else>
+                    <div class="vedette">
+                        <p class="vedette-etiquette">Recette</p>
+                        <p class="vedette-valeur">{{ formatTarif(recette) }}</p>
+                        <p v-if="totalMajorations > 0" class="vedette-texte">dont {{ formatTarif(totalMajorations) }} de majorations</p>
+                    </div>
 
-                <template v-if="parGestionnaire.length > 0">
-                    <p class="titre-section">Encaissé par</p>
-                    <ion-list lines="full" class="carte">
-                        <ion-item v-for="ligne in parGestionnaire" :key="ligne.uid">
-                            <ion-label>{{ ligne.nom }}</ion-label>
-                            <ion-note slot="end">{{ ligne.nombre }} · {{ formatTarif(ligne.montant) }}</ion-note>
-                        </ion-item>
-                    </ion-list>
+                    <section class="chiffres chiffres-2">
+                        <div class="chiffre">
+                            <span class="chiffre-icone"><ion-icon :icon="carSportOutline" /></span>
+                            <p class="chiffre-valeur">{{ sessions.length }}</p>
+                            <p class="chiffre-libelle">sessions</p>
+                        </div>
+                        <div class="chiffre">
+                            <span class="chiffre-icone"><ion-icon :icon="ticketOutline" /></span>
+                            <p class="chiffre-valeur">{{ nbSansReservation }}</p>
+                            <p class="chiffre-libelle">tickets</p>
+                        </div>
+                    </section>
+
+                    <div class="bloc">
+                        <div class="bloc-entete">
+                            <span class="bloc-icone"><ion-icon :icon="walletOutline" /></span>
+                            <p class="bloc-titre">Paiements</p>
+                        </div>
+                        <div v-for="ligne in parMode" :key="ligne.mode" class="detail">
+                            <span>{{ ligne.libelle }} · {{ ligne.nombre }}</span>
+                            <strong>{{ formatTarif(ligne.montant) }}</strong>
+                        </div>
+                    </div>
+
+                    <div v-if="parGestionnaire.length > 0" class="bloc">
+                        <div class="bloc-entete">
+                            <span class="bloc-icone"><ion-icon :icon="peopleOutline" /></span>
+                            <p class="bloc-titre">Encaissé par</p>
+                        </div>
+                        <div v-for="ligne in parGestionnaire" :key="ligne.uid" class="detail">
+                            <span>{{ ligne.nom }} · {{ ligne.nombre }}</span>
+                            <strong>{{ formatTarif(ligne.montant) }}</strong>
+                        </div>
+                    </div>
+
+                    <h2 class="groupe-titre">Sessions <span class="groupe-nombre">{{ sessions.length }}</span></h2>
+
+                    <div v-if="sessions.length > 0" class="grille">
+                        <div v-for="s in sessions" :key="s.id" :class="['ligne', s.ticket_perdu ? 'bord-rouge' : 'bord-gris']">
+                            <span class="ligne-carre">{{ s.place_numero }}</span>
+                            <div class="ligne-infos">
+                                <div class="ligne-haut">
+                                    <p class="ligne-titre">{{ s.client_nom }}</p>
+                                    <span v-if="s.ticket_perdu" class="etiquette etiquette-erreur">Ticket perdu</span>
+                                </div>
+                                <p class="ligne-sous">
+                                    <span>{{ formatDateTime(s.heure_sortie_reelle) }}</span>
+                                    <span v-if="s.mode_paiement">{{ LIBELLES_PAIEMENT[s.mode_paiement] }}</span>
+                                    <span v-if="s.encaisse_par">{{ s.encaisse_par.nom }}</span>
+                                </p>
+                                <div class="ligne-bas">
+                                    <span class="plaque">{{ s.plaque_vehicule }}</span>
+                                    <span class="ligne-montant">{{ formatTarif(s.montant_total) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="vide">
+                        <div class="vide-icone"><ion-icon :icon="receiptOutline" /></div>
+                        <p class="vide-titre">Aucune session</p>
+                        <p class="vide-texte">Rien n'a été encaissé sur cette période.</p>
+                    </div>
                 </template>
-
-                <p class="titre-section">Sessions</p>
-                <ion-list v-if="sessions.length > 0" lines="full" class="carte">
-                    <ion-item v-for="s in sessions" :key="s.id">
-                        <ion-badge slot="start" color="medium" class="badge-place">{{ s.place_numero }}</ion-badge>
-                        <ion-label>
-                            <h2>{{ s.plaque_vehicule }}</h2>
-                            <p>{{ formatDateTime(s.heure_sortie_reelle) }}</p>
-                            <p v-if="s.mode_paiement">
-                                {{ LIBELLES_PAIEMENT[s.mode_paiement] }}<span v-if="s.encaisse_par"> · {{ s.encaisse_par.nom }}</span>
-                            </p>
-                            <ion-text v-if="s.ticket_perdu" color="danger"><p>Ticket perdu</p></ion-text>
-                        </ion-label>
-                        <ion-note slot="end" class="montant-ligne">{{ formatTarif(s.montant_total) }}</ion-note>
-                    </ion-item>
-                </ion-list>
-
-                <div v-else class="vide">
-                    <ion-icon :icon="receiptOutline" />
-                    <p>Aucune session.</p>
-                </div>
-            </template>
+            </div>
         </ion-content>
     </ion-page>
 </template>
@@ -90,10 +103,9 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue';
 import {
-    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonSegment, IonSegmentButton, IonLabel,
-    IonList, IonItem, IonNote, IonBadge, IonIcon, IonSpinner, IonText
+    IonPage, IonContent, IonIcon, IonSpinner
 } from '@ionic/vue';
-import { receiptOutline, logOutOutline } from 'ionicons/icons';
+import { receiptOutline, logOutOutline, carSportOutline, ticketOutline, walletOutline, peopleOutline } from 'ionicons/icons';
 import { useRouter } from 'vue-router';
 import { deconnecterUtilisateur } from '@/services/authService';
 import { collection, onSnapshot, query, Timestamp, where, type Unsubscribe } from 'firebase/firestore';
@@ -186,10 +198,3 @@ const parGestionnaire = computed(() => {
     return lignes;
 });
 </script>
-
-<style scoped>
-.montant-ligne {
-    font-weight: 600;
-    color: var(--ion-color-primary);
-}
-</style>

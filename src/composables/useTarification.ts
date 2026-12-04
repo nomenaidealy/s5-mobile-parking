@@ -1,7 +1,7 @@
-import { onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { onSnapshot } from 'firebase/firestore';
 import type { PlaceZone, ReglesTarif } from '@/types/parking';
-import { TARIFICATION_PAR_DEFAUT } from '@/config/reglesParking';
+import { TARIFICATION_PAR_DEFAUT, trierZones } from '@/config/reglesParking';
 import { refConfigTarification, zonesDepuisDocument } from '@/services/tarificationService';
 
 export function useTarification() {
@@ -24,5 +24,7 @@ export function useTarification() {
 
     onUnmounted(() => unsubscribe());
 
-    return { zones, existe, loading };
+    const nomsZones = computed(() => trierZones(Object.keys(zones.value)));
+
+    return { zones, nomsZones, existe, loading };
 }

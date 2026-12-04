@@ -1,4 +1,4 @@
-import { TARIFICATION_PAR_DEFAUT } from '@/config/reglesParking';
+import { REGLES_PAR_DEFAUT, TARIFICATION_PAR_DEFAUT } from '@/config/reglesParking';
 import type { ModePaiement, ParkingPlace, PlaceZone, ReglesTarif, Reservation } from '@/types/parking';
 
 export interface DetailTarif {
@@ -75,7 +75,7 @@ export function reglesDeZone(zones: Record<PlaceZone, ReglesTarif> | null | unde
     if (TARIFICATION_PAR_DEFAUT[zone]) {
         return TARIFICATION_PAR_DEFAUT[zone];
     }
-    return TARIFICATION_PAR_DEFAUT['Sous-sol'];
+    return REGLES_PAR_DEFAUT;
 }
 
 /** Règles à appliquer à une session : figées à l'entrée, sinon celles de la zone de la place */
@@ -88,7 +88,7 @@ export function reglesDeSession(
         return reservation.regles_tarif;
     }
 
-    const zone = place ? place.zone : 'Sous-sol';
+    const zone = place ? place.zone : '';
     const base = reglesDeZone(zones, zone);
 
     let tarif = base.tarif_horaire;

@@ -1,20 +1,8 @@
-/* src/theme/places.css — page "Places" (ExplorePlacesPage.vue)
+/* src/theme/client/places.css — page "Places" (ExplorePlacesPage.vue)
    Même style que la page de connexion.
    - Téléphone : une colonne
    - Tablette : 2 cartes par ligne
    - Ordinateur : 3 cartes par ligne, page centrée */
-
-/* ---------- Couleurs ---------- */
-.fond {
-  --mp-navy: #26314f;
-  --mp-navy-soft: #4a5579;
-  --mp-lime: #b8f23c;
-  --mp-muted: #7a8199;
-  --mp-border: #dde1ec;
-
-  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
-    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
-}
 
 /* ======================================================================
    TÉLÉPHONE (par défaut)
@@ -170,7 +158,7 @@
 
 .grille {
   display: grid;
-  grid-template-columns: 1fr; /* une carte par ligne sur téléphone */
+  grid-template-columns: minmax(0, 1fr); /* une carte par ligne sur téléphone */
   gap: 12px;
 }
 
@@ -189,6 +177,7 @@
 }
 
 .vide {
+  color: var(--ion-color-medium);
   text-align: center;
   margin-top: 40px;
   padding: 32px 20px;
@@ -226,7 +215,7 @@
    ====================================================================== */
 @media (min-width: 600px) {
   .grille {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -259,7 +248,11 @@
   }
 
   .grille {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
+}
+
+.vide ion-icon {
+  font-size: 48px;
 }

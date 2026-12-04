@@ -1,11 +1,6 @@
-/* src/theme/placecard.css — carte d'une place (PlaceCard.vue) */
+/* src/theme/composants/placecard.css — carte d'une place (PlaceCard.vue) */
 
 .place {
-  --mp-navy: #26314f;
-  --mp-navy-soft: #4a5579;
-  --mp-lime: #b8f23c;
-  --mp-muted: #7a8199;
-
   display: flex;
   align-items: center;
   gap: 14px;

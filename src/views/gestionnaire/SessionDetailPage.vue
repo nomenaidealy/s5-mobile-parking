@@ -1,86 +1,77 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
+    <ion-page class="pro page-sortie">
+        <ion-header class="ion-no-border">
+            <ion-toolbar class="barre">
                 <ion-buttons slot="start">
-                    <ion-back-button default-href="/gestionnaire/tabs/vehicules" />
+                    <ion-back-button default-href="/gestionnaire/tabs/vehicules" text="" />
                 </ion-buttons>
-                <ion-title>Sortie</ion-title>
             </ion-toolbar>
         </ion-header>
 
-        <ion-content class="ion-padding">
-            <div v-if="loading" class="vide">
-                <ion-spinner name="crescent" />
-            </div>
+        <ion-content class="fond">
+            <div v-if="loading" class="chargement"><ion-spinner name="crescent" /></div>
 
-            <template v-else-if="session">
-                <div class="carte">
-                    <div class="ligne">
-                        <strong class="plaque">{{ session.plaque_vehicule }}</strong>
-                        <ion-badge color="primary" class="badge-place">{{ session.place_numero }}</ion-badge>
-                    </div>
+            <div v-else-if="session" class="conteneur">
+                <header class="entete">
+                    <span class="pastille"><ion-icon :icon="exitOutline" /> Sortie du véhicule</span>
+                    <h1 class="titre">Place {{ session.place_numero }}</h1>
                     <p class="aide">{{ session.client_nom }} · {{ placeZone }}</p>
+                </header>
+
+                <div class="vedette">
+                    <p class="vedette-etiquette">À encaisser</p>
+                    <p class="vedette-valeur">{{ formatTarif(detail.montant_total) }}</p>
+                    <p class="vedette-texte">
+                        <span class="plaque-claire">{{ session.plaque_vehicule }}</span>
+                        · {{ dureeTexte }}<span v-if="session.duree_prevue_heures"> (prévu {{ session.duree_prevue_heures }} h)</span>
+                    </p>
                 </div>
 
-                <ion-list lines="full" class="carte">
-                    <ion-item>
-                        <ion-icon :icon="timeOutline" slot="start" color="primary" />
-                        <ion-label>
-                            <p>Entrée{{ session.entree_validee_par ? ' · ' + session.entree_validee_par.nom : '' }}</p>
-                            <h3>{{ formatDateTime(session.heure_entree_reelle) }}</h3>
-                        </ion-label>
-                    </ion-item>
-                    <ion-item>
-                        <ion-icon :icon="hourglassOutline" slot="start" color="primary" />
-                        <ion-label>
-                            <p>Durée<span v-if="session.duree_prevue_heures"> · prévu {{ session.duree_prevue_heures }} h</span></p>
-                            <h3>{{ dureeTexte }}</h3>
-                        </ion-label>
-                    </ion-item>
-                    <ion-item>
-                        <ion-icon :icon="cashOutline" slot="start" color="primary" />
-                        <ion-label>
-                            <p>Facturé</p>
-                            <h3>{{ detail.heures_facturees }} h × {{ formatTarif(tarifHoraire) }}</h3>
-                        </ion-label>
-                    </ion-item>
-                    <ion-item v-if="detail.majoration > 0">
-                        <ion-label color="danger">
-                            <p>Dépassement {{ detail.heures_depassement }} h</p>
-                            <h3>+ {{ formatTarif(detail.majoration) }}</h3>
-                        </ion-label>
-                    </ion-item>
-                    <ion-item v-if="detail.forfait_ticket_perdu > 0">
-                        <ion-label color="danger">
-                            <p>Ticket perdu</p>
-                            <h3>+ {{ formatTarif(detail.forfait_ticket_perdu) }}</h3>
-                        </ion-label>
-                    </ion-item>
-                </ion-list>
-
-                <div class="carte centre">
-                    <p class="titre-section">À encaisser</p>
-                    <p class="montant">{{ formatTarif(detail.montant_total) }}</p>
+                <div class="bloc">
+                    <div class="bloc-entete">
+                        <span class="bloc-icone"><ion-icon :icon="cashOutline" /></span>
+                        <div>
+                            <p class="bloc-titre">Détail</p>
+                            <p class="bloc-sous-titre">{{ formatTarif(tarifHoraire) }} / h</p>
+                        </div>
+                    </div>
+                    <div class="detail">
+                        <span>Entrée{{ session.entree_validee_par ? ' · ' + session.entree_validee_par.nom : '' }}</span>
+                        <strong>{{ formatDateTime(session.heure_entree_reelle) }}</strong>
+                    </div>
+                    <div class="detail">
+                        <span>{{ detail.heures_facturees }} h facturée(s)</span>
+                        <strong>{{ formatTarif(detail.montant_base) }}</strong>
+                    </div>
+                    <div v-if="detail.majoration > 0" class="detail detail-alerte">
+                        <span>Dépassement {{ detail.heures_depassement }} h</span>
+                        <strong>+ {{ formatTarif(detail.majoration) }}</strong>
+                    </div>
+                    <div v-if="detail.forfait_ticket_perdu > 0" class="detail detail-alerte">
+                        <span>Ticket perdu</span>
+                        <strong>+ {{ formatTarif(detail.forfait_ticket_perdu) }}</strong>
+                    </div>
                 </div>
 
                 <template v-if="!session.id_client && session.qr_token">
-                    <ion-button expand="block" fill="outline" @click="ticketVisible = !ticketVisible">
+                    <ion-button expand="block" class="btn-secondaire" @click="ticketVisible = !ticketVisible">
+                        <ion-icon :icon="ticketOutline" slot="start" />
                         {{ ticketVisible ? 'Masquer le ticket' : 'Voir le ticket' }}
                     </ion-button>
-                    <div v-if="ticketVisible" class="champ">
+                    <div v-if="ticketVisible" class="ticket-zone">
                         <TicketEntree :code="session.qr_token" :plaque="session.plaque_vehicule"
                             :place-numero="session.place_numero" :heure-entree="session.heure_entree_reelle"
                             :regles="regles" />
                     </div>
                 </template>
 
-                <ion-button expand="block" :disabled="closing || session.statut !== 'en_cours'" @click="confirmCloseSession">
+                <ion-button expand="block" class="btn-principal" :disabled="closing || session.statut !== 'en_cours'"
+                    @click="confirmCloseSession">
                     <ion-spinner v-if="closing" name="crescent" slot="start" />
                     <ion-icon v-else :icon="exitOutline" slot="start" />
                     Valider la sortie
                 </ion-button>
-            </template>
+            </div>
         </ion-content>
     </ion-page>
 </template>
@@ -89,9 +80,9 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
-    IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonBadge, IonList, IonItem, IonIcon, IonLabel, IonButton, IonSpinner, alertController,toastController
+    IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent, IonIcon, IonButton, IonSpinner, alertController, toastController
 } from '@ionic/vue';
-import { timeOutline, cashOutline, exitOutline, hourglassOutline } from 'ionicons/icons';
+import { cashOutline, exitOutline, ticketOutline } from 'ionicons/icons';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import type { ModePaiement, ParkingPlace, Reservation } from '@/types/parking';
@@ -293,9 +284,3 @@ async function confirmCloseSession() {
     }
 }
 </script>
-
-<style scoped>
-.plaque {
-    font-size: 1.3rem;
-}
-</style>

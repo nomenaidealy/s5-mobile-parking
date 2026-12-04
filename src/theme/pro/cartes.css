@@ -1,0 +1,121 @@
+/* Espace gestionnaire et admin — Carte vedette bleu nuit, blocs blancs et lignes de détail
+   Toutes les règles commencent par .pro (classe posée sur ion-page). */
+
+/* ---------- Carte vedette bleu nuit ---------- */
+.pro .vedette {
+  position: relative;
+  padding: 20px;
+  margin-bottom: 18px;
+  border-radius: 28px;
+  background: var(--mp-navy);
+  color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 20px 36px rgba(38, 49, 79, 0.25);
+}
+
+.pro .vedette::before {
+  content: "";
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(184, 242, 60, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.pro .vedette > * {
+  position: relative;
+}
+
+.pro .vedette-etiquette {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.pro .vedette-valeur {
+  margin: 8px 0 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  color: var(--mp-lime);
+}
+
+.pro .vedette-texte {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Bloc blanc (formulaires, détails) ---------- */
+.pro .bloc {
+  padding: 18px;
+  margin-bottom: 14px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+}
+
+.pro .bloc-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pro .bloc-icone {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 20px;
+}
+
+.pro .bloc-titre {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--mp-navy);
+}
+
+.pro .bloc-sous-titre {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--mp-muted);
+}
+
+/* Lignes clé / valeur dans un bloc */
+.pro .detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid #eef0f7;
+  font-size: 14px;
+  color: var(--mp-muted);
+}
+
+.pro .bloc-entete + .detail {
+  border-top: none;
+}
+
+.pro .detail strong {
+  color: var(--mp-navy);
+  text-align: right;
+}
+
+.pro .detail-alerte strong,
+.pro .detail-alerte {
+  color: #b42318;
+}

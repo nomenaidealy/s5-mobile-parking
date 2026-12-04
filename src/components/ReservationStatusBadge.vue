@@ -24,4 +24,4 @@ const textes: Record<ReservationStatut, string> = {
 const texte = computed(() => textes[props.statut] ?? "Inconnu");
 </script>
 
-<style scoped src="@/theme/status-badge.css"></style>
+<style scoped src="@/theme/composants/status-badge.css"></style>

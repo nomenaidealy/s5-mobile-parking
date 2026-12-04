@@ -302,5 +302,5 @@ function quand(r: Reservation): string {
 }
 </script>
 
-<!-- Le CSS de cette page est dans src/theme/reservations.css -->
-<style scoped src="@/theme/reservations.css"></style>
+<!-- Le CSS de cette page est dans src/theme/client/reservations.css -->
+<style scoped src="@/theme/client/reservations.css"></style>

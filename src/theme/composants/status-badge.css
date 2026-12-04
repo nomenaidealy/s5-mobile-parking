@@ -1,4 +1,4 @@
-/* src/theme/status-badge.css — badge de statut d'une réservation (ReservationStatusBadge.vue) */
+/* src/theme/composants/status-badge.css — badge de statut d'une réservation (ReservationStatusBadge.vue) */
 
 .statut {
   display: inline-flex;

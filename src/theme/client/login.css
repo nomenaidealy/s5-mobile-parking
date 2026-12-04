@@ -1,18 +1,6 @@
-/* src/theme/login.css — styles de la page de connexion (LoginPage.vue)
+/* src/theme/client/login.css — styles de la page de connexion (LoginPage.vue)
    - Téléphone (moins de 768 px) : une colonne, comme une appli mobile
    - Ordinateur / tablette (768 px et plus) : deux colonnes, la page prend la place */
-
-/* ---------- Couleurs de la page ---------- */
-.fond {
-  --mp-navy: #26314f;      /* bleu nuit : titres, bouton principal */
-  --mp-navy-soft: #4a5579; /* bleu nuit clair : survol */
-  --mp-lime: #b8f23c;      /* vert citron : petite touche d'accent */
-  --mp-muted: #7a8199;     /* gris : textes secondaires */
-  --mp-border: #dde1ec;    /* gris clair : bordures */
-
-  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
-    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
-}
 
 /* ======================================================================
    TÉLÉPHONE (par défaut)
@@ -90,6 +78,7 @@
 /* ---------- Carte ---------- */
 .carte {
   position: relative;
+  margin: 0 0 12px;
   background: #ffffff;
   border: none;
   border-radius: 28px;
@@ -100,7 +89,7 @@
 /* Onglets en pilule */
 .onglets {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
@@ -245,7 +234,7 @@
     min-height: 100vh;
     padding: 40px;
     display: grid;
-    grid-template-columns: 1fr 440px; /* gauche : texte + photo, droite : formulaire */
+    grid-template-columns: minmax(0, 1fr) 440px; /* gauche : texte + photo, droite : formulaire */
     grid-template-rows: auto auto;
     column-gap: 64px;
     align-content: center; /* tout est centré verticalement */

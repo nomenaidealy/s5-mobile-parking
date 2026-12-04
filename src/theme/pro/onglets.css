@@ -1,0 +1,67 @@
+/* Espace gestionnaire et admin — Onglets en pilule
+   Toutes les règles commencent par .pro (classe posée sur ion-page). */
+
+/* ---------- Onglets en pilule ---------- */
+.pro .onglets {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(38, 49, 79, 0.06);
+  margin-bottom: 18px;
+}
+
+/* Beaucoup d'onglets (zones) : défilement horizontal */
+.pro .onglets-defilants {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pro .onglets-defilants .onglet {
+  flex-shrink: 0;
+  padding: 0 14px;
+}
+
+.pro .onglet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mp-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.pro .onglet.actif {
+  background: var(--mp-navy);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(38, 49, 79, 0.2);
+}
+
+.pro .onglet-compteur {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(38, 49, 79, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pro .onglet.actif .onglet-compteur {
+  background: var(--mp-lime);
+  color: var(--mp-navy);
+}

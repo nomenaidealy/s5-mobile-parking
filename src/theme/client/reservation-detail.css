@@ -1,20 +1,7 @@
-/* src/theme/reservation-detail.css — fiche réservation (ReservationDetailPage.vue)
+/* src/theme/client/reservation-detail.css — fiche réservation (ReservationDetailPage.vue)
    Titre de la réservation en haut de page, puis une carte (QR Code, chrono ou reçu) et les détails.
    - Téléphone : une colonne (billet, puis détails)
    - Ordinateur (900 px et plus) : billet à gauche, détails à droite */
-
-/* ---------- Couleurs ---------- */
-.fond {
-  --mp-navy: #26314f;
-  --mp-navy-soft: #4a5579;
-  --mp-lime: #b8f23c;
-  --mp-lime-soft: #f1fcd9;
-  --mp-muted: #7a8199;
-  --mp-border: #dde1ec;
-
-  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
-    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
-}
 
 /* ---------- Barre du haut ---------- */
 .barre {
@@ -37,7 +24,7 @@
 
 .grille {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -244,6 +231,7 @@
 }
 
 .montant {
+  text-align: center;
   margin: 2px 0 0;
   font-size: 40px;
   font-weight: 800;
@@ -462,7 +450,7 @@
 
   .grille {
     max-width: none;
-    grid-template-columns: 420px 1fr;
+    grid-template-columns: 420px minmax(0, 1fr);
     gap: 24px 32px;
     align-items: start;
   }

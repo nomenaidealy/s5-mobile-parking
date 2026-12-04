@@ -1,58 +1,66 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
-                <ion-title>Clients</ion-title>
-                <ion-buttons slot="end">
-                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
-                        <ion-icon slot="icon-only" :icon="logOutOutline" />
-                    </ion-button>
-                </ion-buttons>
-            </ion-toolbar>
+    <ion-page class="pro page-clients">
+        <ion-content :fullscreen="true" class="fond">
+            <div class="conteneur">
+                <header class="entete">
+                    <div class="entete-haut">
+                        <span class="pastille">
+                            <ion-icon :icon="peopleOutline" />
+                            Identités
+                        </span>
+                        <button class="btn-icone" aria-label="Se déconnecter" @click="seDeconnecter">
+                            <ion-icon :icon="logOutOutline" />
+                        </button>
+                    </div>
+                    <h1 class="titre">Clients</h1>
+                    <p class="aide">Vérifiez les pièces d'identité envoyées.</p>
+                </header>
 
-            <ion-toolbar>
-                <ion-searchbar v-model="searchQuery" placeholder="Nom, plaque ou e-mail"
-                    :debounce="150" />
-            </ion-toolbar>
+                <ion-searchbar v-model="searchQuery" placeholder="Nom, plaque ou e-mail" :debounce="150" class="recherche" />
 
-            <ion-toolbar>
-                <ion-segment v-model="selectedFilter" scrollable>
-                    <ion-segment-button value="tous">
-                        <ion-label>Tous ({{ clients.length }})</ion-label>
-                    </ion-segment-button>
-                    <ion-segment-button value="en_attente">
-                        <ion-label>À vérifier ({{ pendingCount }})</ion-label>
-                    </ion-segment-button>
-                    <ion-segment-button value="valide">
-                        <ion-label>Validés</ion-label>
-                    </ion-segment-button>
-                    <ion-segment-button value="refuse">
-                        <ion-label>Refusés</ion-label>
-                    </ion-segment-button>
-                </ion-segment>
-            </ion-toolbar>
-        </ion-header>
+                <div class="onglets onglets-defilants">
+                    <button :class="['onglet', { actif: selectedFilter === 'tous' }]" @click="selectedFilter = 'tous'">
+                        Tous <span class="onglet-compteur">{{ clients.length }}</span>
+                    </button>
+                    <button :class="['onglet', { actif: selectedFilter === 'en_attente' }]" @click="selectedFilter = 'en_attente'">
+                        À vérifier <span class="onglet-compteur">{{ pendingCount }}</span>
+                    </button>
+                    <button :class="['onglet', { actif: selectedFilter === 'valide' }]" @click="selectedFilter = 'valide'">
+                        Validés
+                    </button>
+                    <button :class="['onglet', { actif: selectedFilter === 'refuse' }]" @click="selectedFilter = 'refuse'">
+                        Refusés
+                    </button>
+                </div>
 
-        <ion-content class="ion-padding">
-            <div v-if="loading" class="vide">
-                <ion-spinner name="crescent" />
-            </div>
+                <div v-if="loading" class="chargement"><ion-spinner name="crescent" /></div>
 
-            <ion-list v-else-if="filteredClients.length > 0" lines="full" class="carte">
-                <ion-item v-for="client in filteredClients" :key="client.uid" button detail
-                    @click="openClientDetail(client.uid)">
-                    <ion-icon :icon="personCircleOutline" slot="start" size="large" color="primary" />
-                    <ion-label>
-                        <h2><strong>{{ client.nom_complet }}</strong></h2>
-                        <p>{{ client.plaque_defaut || '—' }} · {{ client.email }}</p>
-                    </ion-label>
-                    <kyc-status-badge slot="end" :statut="client.kyc_statut" />
-                </ion-item>
-            </ion-list>
+                <div v-else-if="filteredClients.length > 0" class="grille">
+                    <button v-for="client in filteredClients" :key="client.uid"
+                        :class="['ligne', 'ligne-cliquable', client.kyc_statut === 'en_attente' ? 'bord-alerte' : 'bord-gris']"
+                        @click="openClientDetail(client.uid)">
+                        <span :class="['ligne-carre', client.kyc_statut === 'en_attente' ? 'carre-alerte' : '']">
+                            {{ initiales(client.nom_complet) }}
+                        </span>
+                        <div class="ligne-infos">
+                            <div class="ligne-haut">
+                                <p class="ligne-titre">{{ client.nom_complet || 'Sans nom' }}</p>
+                                <kyc-status-badge :statut="client.kyc_statut" />
+                            </div>
+                            <p class="ligne-sous">{{ client.email }}</p>
+                            <div v-if="client.plaque_defaut" class="ligne-bas">
+                                <span class="plaque">{{ client.plaque_defaut }}</span>
+                            </div>
+                        </div>
+                        <ion-icon :icon="chevronForwardOutline" class="ligne-fleche" />
+                    </button>
+                </div>
 
-            <div v-else class="vide">
-                <ion-icon :icon="peopleOutline" />
-                <p>Aucun client.</p>
+                <div v-else class="vide">
+                    <div class="vide-icone"><ion-icon :icon="peopleOutline" /></div>
+                    <p class="vide-titre">Aucun client</p>
+                    <p class="vide-texte">Aucun client ne correspond à ce filtre.</p>
+                </div>
             </div>
         </ion-content>
     </ion-page>
@@ -62,10 +70,9 @@
 import { ref, computed, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonSearchbar,
-    IonSegment, IonSegmentButton, IonLabel, IonContent, IonList, IonItem, IonIcon, IonSpinner
+    IonPage, IonSearchbar, IonContent, IonIcon, IonSpinner
 } from '@ionic/vue';
-import { personCircleOutline, peopleOutline, logOutOutline } from 'ionicons/icons';
+import { peopleOutline, logOutOutline, chevronForwardOutline } from 'ionicons/icons';
 import { deconnecterUtilisateur } from '@/services/authService';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
@@ -117,6 +124,13 @@ const filteredClients = computed(() => {
 async function seDeconnecter() {
     await deconnecterUtilisateur();
     router.replace('/login');
+}
+
+function initiales(nom: string): string {
+    const mots = (nom || '?').trim().split(' ').filter((m) => m.length > 0);
+    if (mots.length === 0) return '?';
+    if (mots.length === 1) return mots[0].charAt(0).toUpperCase();
+    return (mots[0].charAt(0) + mots[mots.length - 1].charAt(0)).toUpperCase();
 }
 
 function openClientDetail(uid: string) {

@@ -41,35 +41,4 @@ async function genererQr(code: string) {
 watch(() => props.code, genererQr, { immediate: true });
 </script>
 
-<style scoped>
-.ticket {
-    text-align: center;
-    background: var(--carte-fond);
-    border: 2px dashed var(--carte-bordure);
-    border-radius: 12px;
-    padding: 16px;
-}
-.titre {
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 0;
-}
-.qr {
-    width: 220px;
-    max-width: 100%;
-    background: white;
-    border-radius: 8px;
-}
-.code {
-    font-family: monospace;
-    font-size: 1.8rem;
-    font-weight: bold;
-    letter-spacing: 3px;
-    margin: 8px 0;
-}
-.petit {
-    font-size: 0.8rem;
-    color: var(--ion-color-medium);
-}
-</style>
+<style scoped src="@/theme/composants/ticket.css"></style>

@@ -1,0 +1,19 @@
+/* Point d'entrée des styles globaux (importé par main.ts).
+   Les pages client et les composants gardent leur propre fichier, importé dans le .vue :
+   theme/client/*.css et theme/composants/*.css */
+
+/* Base : couleurs, réglages Ionic, fond des pages */
+@import './base/variables.css';
+@import './base/ionic.css';
+@import './base/fond.css';
+
+/* Espace gestionnaire et admin (règles préfixées par .pro) */
+@import './pro/mise-en-page.css';
+@import './pro/chiffres.css';
+@import './pro/onglets.css';
+@import './pro/cartes.css';
+@import './pro/liste.css';
+@import './pro/etats.css';
+@import './pro/formulaires.css';
+@import './pro/responsive.css';
+@import './pro/pages.css';

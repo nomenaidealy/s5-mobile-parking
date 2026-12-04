@@ -1,71 +1,69 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
+    <ion-page class="pro page-client">
+        <ion-header class="ion-no-border">
+            <ion-toolbar class="barre">
                 <ion-buttons slot="start">
-                    <ion-back-button default-href="/gestionnaire/tabs/clients" />
+                    <ion-back-button default-href="/gestionnaire/tabs/clients" text="" />
                 </ion-buttons>
-                <ion-title>Client</ion-title>
             </ion-toolbar>
         </ion-header>
 
-        <ion-content class="ion-padding">
-            <div v-if="loading" class="vide">
-                <ion-spinner name="crescent" />
-            </div>
+        <ion-content class="fond">
+            <div v-if="loading" class="chargement"><ion-spinner name="crescent" /></div>
 
-            <template v-else-if="client">
-                <div class="carte">
-                    <div class="ligne">
-                        <strong>{{ client.nom_complet }}</strong>
-                        <kyc-status-badge :statut="client.kyc_statut" />
-                    </div>
+            <div v-else-if="client" class="conteneur">
+                <header class="entete">
+                    <span class="pastille"><ion-icon :icon="personOutline" /> Fiche client</span>
+                    <h1 class="titre">{{ client.nom_complet || 'Sans nom' }}</h1>
                     <p class="aide">Inscrit le {{ formatDateTime(client.createdAt) }}</p>
+                </header>
+
+                <div class="bloc">
+                    <div class="bloc-entete">
+                        <span class="bloc-icone"><ion-icon :icon="personOutline" /></span>
+                        <div>
+                            <p class="bloc-titre">Coordonnées</p>
+                        </div>
+                    </div>
+                    <div class="detail"><span><ion-icon :icon="carOutline" /> Plaque</span><strong>{{ client.plaque_defaut || '—' }}</strong></div>
+                    <div class="detail"><span><ion-icon :icon="callOutline" /> Téléphone</span><strong>{{ client.telephone || '—' }}</strong></div>
+                    <div class="detail"><span><ion-icon :icon="mailOutline" /> E-mail</span><strong>{{ client.email }}</strong></div>
                 </div>
 
-                <ion-list lines="full" class="carte">
-                    <ion-item>
-                        <ion-icon :icon="carOutline" slot="start" color="primary" />
-                        <ion-label>{{ client.plaque_defaut || '—' }}</ion-label>
-                    </ion-item>
-                    <ion-item>
-                        <ion-icon :icon="callOutline" slot="start" color="primary" />
-                        <ion-label>{{ client.telephone || '—' }}</ion-label>
-                    </ion-item>
-                    <ion-item>
-                        <ion-icon :icon="mailOutline" slot="start" color="primary" />
-                        <ion-label>{{ client.email }}</ion-label>
-                    </ion-item>
-                </ion-list>
-
-                <div class="carte">
-                    <p class="titre-section">Pièce d'identité</p>
+                <div class="bloc">
+                    <div class="bloc-entete">
+                        <span class="bloc-icone"><ion-icon :icon="documentTextOutline" /></span>
+                        <div class="bloc-texte">
+                            <p class="bloc-titre">Pièce d'identité</p>
+                            <p v-if="client.kyc_decide_par && (client.kyc_statut === 'valide' || client.kyc_statut === 'refuse')" class="bloc-sous-titre">
+                                {{ client.kyc_statut === 'valide' ? 'Validée' : 'Refusée' }} par {{ client.kyc_decide_par.nom }},
+                                {{ formatDateTime(client.kyc_decide_le) }}
+                            </p>
+                        </div>
+                        <kyc-status-badge :statut="client.kyc_statut" />
+                    </div>
                     <img v-if="pieceIdentite" :src="pieceIdentite" alt="Pièce d'identité" class="piece" />
                     <div v-else class="vide">
-                        <ion-icon :icon="documentTextOutline" />
-                        <p>Aucune pièce envoyée.</p>
+                        <div class="vide-icone"><ion-icon :icon="documentTextOutline" /></div>
+                        <p class="vide-titre">Aucune pièce envoyée</p>
                     </div>
-                    <ion-text v-if="client.kyc_statut === 'refuse' && client.kyc_motif_refus" color="danger">
-                        <p>Refus : {{ client.kyc_motif_refus }}</p>
-                    </ion-text>
-                    <p v-if="client.kyc_decide_par && (client.kyc_statut === 'valide' || client.kyc_statut === 'refuse')" class="aide">
-                        {{ client.kyc_statut === 'valide' ? 'Validée' : 'Refusée' }} par {{ client.kyc_decide_par.nom }},
-                        {{ formatDateTime(client.kyc_decide_le) }}
+                    <p v-if="client.kyc_statut === 'refuse' && client.kyc_motif_refus" class="message message-erreur">
+                        {{ client.kyc_motif_refus }}
                     </p>
                 </div>
 
                 <template v-if="pieceIdentite">
-                    <ion-button expand="block" color="success" :disabled="submitting || client.kyc_statut === 'valide'"
+                    <ion-button expand="block" class="btn-principal" :disabled="submitting || client.kyc_statut === 'valide'"
                         @click="handleApprove">
                         <ion-icon :icon="checkmarkCircleOutline" slot="start" />
-                        Valider
+                        Valider la pièce
                     </ion-button>
-                    <ion-button expand="block" color="danger" fill="outline" :disabled="submitting" @click="handleReject">
+                    <ion-button expand="block" class="btn-danger" :disabled="submitting" @click="handleReject">
                         <ion-icon :icon="closeCircleOutline" slot="start" />
                         Refuser
                     </ion-button>
                 </template>
-            </template>
+            </div>
         </ion-content>
     </ion-page>
 </template>
@@ -74,12 +72,11 @@
 import { ref, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
-    IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonText,
-    IonList, IonItem, IonIcon,
-    IonLabel, IonButton, IonSpinner, alertController, toastController
+    IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent, IonIcon,
+    IonButton, IonSpinner, alertController, toastController
 } from '@ionic/vue';
 import {
-    carOutline, callOutline, mailOutline, documentTextOutline, checkmarkCircleOutline, closeCircleOutline
+    carOutline, callOutline, mailOutline, documentTextOutline, checkmarkCircleOutline, closeCircleOutline, personOutline
 } from 'ionicons/icons';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/config';
@@ -166,12 +163,3 @@ async function handleReject() {
     await alert.present();
 }
 </script>
-
-<style scoped>
-.piece {
-    width: 100%;
-    max-height: 360px;
-    object-fit: contain;
-    border-radius: 8px;
-}
-</style>

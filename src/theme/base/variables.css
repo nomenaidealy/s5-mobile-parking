@@ -1,12 +1,20 @@
-/* Mobile Park : style unique bleu nuit, sans dégradé */
+/* Couleurs de Mobile Park : palette Ionic + jetons --mp-* utilisés par toutes les pages */
 
 :root {
-    --ion-color-primary: #1b2a4a;
-    --ion-color-primary-rgb: 27, 42, 74;
+    --mp-navy: #26314f;
+    --mp-navy-soft: #4a5579;
+    --mp-lime: #b8f23c;
+    --mp-lime-dark: #5f8f0a;
+    --mp-lime-soft: #f1fcd9;
+    --mp-muted: #7a8199;
+    --mp-border: #dde1ec;
+
+    --ion-color-primary: #26314f;
+    --ion-color-primary-rgb: 38, 49, 79;
     --ion-color-primary-contrast: #ffffff;
     --ion-color-primary-contrast-rgb: 255, 255, 255;
-    --ion-color-primary-shade: #182541;
-    --ion-color-primary-tint: #323f5c;
+    --ion-color-primary-shade: #212b45;
+    --ion-color-primary-tint: #3c4661;
 
     --ion-color-success: #1f9d55;
     --ion-color-success-rgb: 31, 157, 85;
@@ -35,10 +43,7 @@
     --ion-item-background: #ffffff;
     --ion-card-background: #ffffff;
     --ion-tab-bar-background: #ffffff;
-    --ion-tab-bar-color-selected: #1b2a4a;
-
-    --carte-fond: #ffffff;
-    --carte-bordure: #e2e6ee;
+    --ion-tab-bar-color-selected: #26314f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,8 +64,5 @@
         --ion-card-background: #16213a;
         --ion-tab-bar-background: #16213a;
         --ion-tab-bar-color-selected: #8fa6d6;
-
-        --carte-fond: #16213a;
-        --carte-bordure: #26334f;
     }
 }

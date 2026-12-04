@@ -1,87 +1,114 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
-                <ion-title>Places</ion-title>
-                <ion-buttons slot="end">
-                    <ion-button @click="openCreateModal" aria-label="Ajouter une place">
-                        <ion-icon slot="icon-only" :icon="addOutline" />
-                    </ion-button>
-                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
-                        <ion-icon slot="icon-only" :icon="logOutOutline" />
-                    </ion-button>
-                </ion-buttons>
-            </ion-toolbar>
+    <ion-page class="pro page-places">
+        <ion-content :fullscreen="true" class="fond">
+            <div class="conteneur">
+                <header class="entete">
+                    <div class="entete-haut">
+                        <span class="pastille">
+                            <ion-icon :icon="gridOutline" />
+                            Administration
+                        </span>
+                        <button class="btn-icone" aria-label="Se déconnecter" @click="seDeconnecter">
+                            <ion-icon :icon="logOutOutline" />
+                        </button>
+                    </div>
+                    <h1 class="titre">Places</h1>
+                    <p class="aide">Ajoutez, déplacez ou supprimez des places.</p>
+                </header>
 
-            <ion-toolbar>
-                <ion-segment v-model="selectedZone" scrollable>
-                    <ion-segment-button value="toutes">
-                        <ion-label>Toutes ({{ places.length }})</ion-label>
-                    </ion-segment-button>
-                    <ion-segment-button v-for="zone in ZONES" :key="zone" :value="zone">
-                        <ion-label>{{ zone }}</ion-label>
-                    </ion-segment-button>
-                </ion-segment>
-            </ion-toolbar>
-        </ion-header>
+                <section class="chiffres">
+                    <div class="chiffre chiffre-fonce">
+                        <span class="chiffre-icone"><ion-icon :icon="gridOutline" /></span>
+                        <p class="chiffre-valeur">{{ places.length }}</p>
+                        <p class="chiffre-libelle">places</p>
+                    </div>
+                    <div class="chiffre">
+                        <span class="chiffre-icone"><ion-icon :icon="checkmarkCircleOutline" /></span>
+                        <p class="chiffre-valeur">{{ compter('libre') }}</p>
+                        <p class="chiffre-libelle">libres</p>
+                    </div>
+                    <div class="chiffre">
+                        <span class="chiffre-icone"><ion-icon :icon="carSportOutline" /></span>
+                        <p class="chiffre-valeur">{{ compter('occupee') + compter('reservee') }}</p>
+                        <p class="chiffre-libelle">prises</p>
+                    </div>
+                </section>
 
-        <ion-content class="ion-padding">
-            <div v-if="loading" class="vide">
-                <ion-spinner name="crescent" />
+                <div class="onglets onglets-defilants">
+                    <button :class="['onglet', { actif: selectedZone === 'toutes' }]" @click="selectedZone = 'toutes'">
+                        Toutes <span class="onglet-compteur">{{ places.length }}</span>
+                    </button>
+                    <button v-for="zone in nomsZones" :key="zone" :class="['onglet', { actif: selectedZone === zone }]"
+                        @click="selectedZone = zone">
+                        {{ zone }}
+                    </button>
+                </div>
+
+                <div v-if="loading" class="chargement"><ion-spinner name="crescent" /></div>
+
+                <div v-else-if="filteredPlaces.length > 0" class="grille">
+                    <div v-for="place in filteredPlaces" :key="place.id" :class="['ligne', apparence(place.statut).bord]">
+                        <span :class="['ligne-carre', apparence(place.statut).carre]">{{ place.numero }}</span>
+                        <div class="ligne-infos">
+                            <div class="ligne-haut">
+                                <p class="ligne-titre">{{ place.zone }}</p>
+                                <span :class="['etiquette', apparence(place.statut).etiquette]">{{ LIBELLES_STATUT[place.statut] }}</span>
+                            </div>
+                            <p class="ligne-sous">{{ formatTarif(place.tarif_horaire) }} / h</p>
+                        </div>
+                        <div class="ligne-actions">
+                            <button class="btn-icone" aria-label="Changer la zone" @click="openEditAlert(place)">
+                                <ion-icon :icon="createOutline" />
+                            </button>
+                            <button class="btn-icone btn-icone-danger" aria-label="Supprimer"
+                                :disabled="place.statut !== 'libre'" @click="confirmDelete(place)">
+                                <ion-icon :icon="trashOutline" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="vide">
+                    <div class="vide-icone"><ion-icon :icon="gridOutline" /></div>
+                    <p class="vide-titre">Aucune place</p>
+                    <p class="vide-texte">Ajoutez une première place avec le bouton +.</p>
+                </div>
             </div>
 
-            <ion-list v-else-if="filteredPlaces.length > 0" lines="full" class="carte">
-                <ion-item v-for="place in filteredPlaces" :key="place.id">
-                    <ion-badge slot="start" :color="getStatusColor(place.statut)" class="badge-place">
-                        {{ place.numero }}
-                    </ion-badge>
-                    <ion-label>
-                        <h2>{{ place.zone }}</h2>
-                        <p>{{ formatTarif(place.tarif_horaire) }} / h · {{ LIBELLES_STATUT[place.statut] }}</p>
-                    </ion-label>
-                    <ion-buttons slot="end">
-                        <ion-button fill="clear" color="primary" aria-label="Changer la zone" @click="openEditAlert(place)">
-                            <ion-icon :icon="createOutline" slot="icon-only" />
-                        </ion-button>
-                        <ion-button fill="clear" color="danger" aria-label="Supprimer" :disabled="place.statut !== 'libre'"
-                            @click="confirmDelete(place)">
-                            <ion-icon :icon="trashOutline" slot="icon-only" />
-                        </ion-button>
-                    </ion-buttons>
-                </ion-item>
-            </ion-list>
+            <button class="btn-flottant" aria-label="Ajouter une place" @click="openCreateModal">
+                <ion-icon :icon="addOutline" />
+            </button>
 
-            <div v-else class="vide">
-                <ion-icon :icon="gridOutline" />
-                <p>Aucune place.</p>
-                <ion-button fill="outline" @click="openCreateModal">Ajouter</ion-button>
-            </div>
-
-            <ion-modal :is-open="isModalOpen" @didDismiss="isModalOpen = false">
-                <ion-header>
-                    <ion-toolbar color="primary">
-                        <ion-title>Nouvelle place</ion-title>
+            <ion-modal class="pro page-places" :is-open="isModalOpen" @didDismiss="isModalOpen = false">
+                <ion-header class="ion-no-border">
+                    <ion-toolbar class="barre">
                         <ion-buttons slot="end">
                             <ion-button @click="isModalOpen = false">Fermer</ion-button>
                         </ion-buttons>
                     </ion-toolbar>
                 </ion-header>
-
-                <ion-content class="ion-padding">
-                    <ion-input v-model="newPlace.numero" label="Numéro" label-placement="stacked" fill="outline"
-                        placeholder="S-01" class="champ" />
-                    <ion-select v-model="newPlace.zone" label="Type d'espace" label-placement="stacked" fill="outline"
-                        interface="popover" class="champ">
-                        <ion-select-option v-for="zone in ZONES" :key="zone" :value="zone">{{ zone }}</ion-select-option>
-                    </ion-select>
-                    <p class="aide">{{ formatTarif(zones[newPlace.zone as PlaceZone].tarif_horaire) }} / h</p>
-                    <ion-text v-if="!tarifExiste" color="warning">
-                        <p>Enregistrez d'abord les tarifs.</p>
-                    </ion-text>
-                    <ion-button expand="block" :disabled="saving" @click="handleCreatePlace">
-                        <ion-spinner v-if="saving" name="crescent" slot="start" />
-                        Ajouter la place
-                    </ion-button>
+                <ion-content class="fond">
+                    <div class="conteneur">
+                        <header class="entete">
+                            <span class="pastille"><ion-icon :icon="addOutline" /> Nouvelle place</span>
+                            <h1 class="titre">Ajouter</h1>
+                            <p class="aide">Le tarif est celui du type d'espace choisi.</p>
+                        </header>
+                        <div class="bloc">
+                            <ion-input v-model="newPlace.numero" label="Numéro" label-placement="stacked" fill="outline"
+                                placeholder="S-01" class="champ" />
+                            <ion-select v-model="newPlace.zone" label="Type d'espace" label-placement="stacked" fill="outline"
+                                interface="popover" class="champ">
+                                <ion-select-option v-for="zone in nomsZones" :key="zone" :value="zone">{{ zone }}</ion-select-option>
+                            </ion-select>
+                            <p v-if="zones[newPlace.zone]" class="message message-info">{{ formatTarif(zones[newPlace.zone].tarif_horaire) }} / h</p>
+                            <p v-if="!tarifExiste" class="message message-alerte">Enregistrez d'abord les tarifs.</p>
+                            <ion-button expand="block" class="btn-principal" :disabled="saving" @click="handleCreatePlace">
+                                <ion-spinner v-if="saving" name="crescent" slot="start" />
+                                Ajouter la place
+                            </ion-button>
+                        </div>
+                    </div>
                 </ion-content>
             </ion-modal>
         </ion-content>
@@ -91,20 +118,21 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue';
 import {
-    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonSegment, IonSegmentButton, toastController,
-    IonLabel, IonContent, IonList, IonItem, IonBadge, IonSpinner, IonModal, IonInput, IonSelect, IonSelectOption, IonText, alertController,
+    IonPage, IonHeader, IonToolbar, IonButtons, IonButton, IonIcon, IonContent, IonSpinner, IonModal, IonInput,
+    IonSelect, IonSelectOption, alertController, toastController
 } from '@ionic/vue';
-import { addOutline, createOutline, trashOutline, gridOutline, logOutOutline } from 'ionicons/icons';
+import {
+    addOutline, createOutline, trashOutline, gridOutline, logOutOutline, checkmarkCircleOutline, carSportOutline
+} from 'ionicons/icons';
 import { useRouter } from 'vue-router';
 import { deconnecterUtilisateur } from '@/services/authService';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/config';
-import { PLACE_ZONES, type ParkingPlace, type PlaceStatut, type PlaceZone } from '@/types/parking';
+import type { ParkingPlace, PlaceStatut, PlaceZone } from '@/types/parking';
 import { addParkingPlace, changerZonePlace, deleteParkingPlace, type ParkingPlaceFormData } from '@/services/adminService';
 import { useTarification } from '@/composables/useTarification';
 import { formatTarif } from '@/utils/format';
 
-const ZONES = PLACE_ZONES;
 
 const LIBELLES_STATUT: Record<PlaceStatut, string> = {
     libre: 'libre',
@@ -125,11 +153,11 @@ const saving = ref(false);
 const isModalOpen = ref(false);
 const selectedZone = ref<'toutes' | PlaceZone>('toutes');
 
-const { zones, existe: tarifExiste } = useTarification();
+const { zones, nomsZones, existe: tarifExiste } = useTarification();
 
 const newPlace = ref<ParkingPlaceFormData>({
     numero: '',
-    zone: 'Sous-sol'
+    zone: ''
 });
 
 const unsubscribe = onSnapshot(
@@ -153,17 +181,14 @@ const filteredPlaces = computed(() => {
     return places.value.filter((p) => p.zone === selectedZone.value);
 });
 
-function getStatusColor(statut: PlaceStatut) {
-    switch (statut) {
-        case 'libre':
-            return 'success';
-        case 'reservee':
-            return 'warning';
-        case 'occupee':
-            return 'danger';
-        default:
-            return 'medium';
-    }
+function compter(statut: PlaceStatut): number {
+    return places.value.filter((p) => p.statut === statut).length;
+}
+
+function apparence(statut: PlaceStatut): { bord: string; carre: string; etiquette: string } {
+    if (statut === 'libre') return { bord: 'bord-lime', carre: 'carre-lime', etiquette: 'etiquette-ok' };
+    if (statut === 'reservee') return { bord: 'bord-alerte', carre: 'carre-alerte', etiquette: 'etiquette-alerte' };
+    return { bord: 'bord-navy', carre: 'carre-fonce', etiquette: 'etiquette-navy' };
 }
 
 async function showToast(message: string, color: 'success' | 'danger' | 'warning') {
@@ -172,7 +197,7 @@ async function showToast(message: string, color: 'success' | 'danger' | 'warning
 }
 
 function openCreateModal() {
-    newPlace.value = { numero: '', zone: 'Sous-sol' };
+    newPlace.value = { numero: '', zone: nomsZones.value[0] || '' };
     isModalOpen.value = true;
 }
 
@@ -191,8 +216,8 @@ async function handleCreatePlace() {
 
 async function openEditAlert(place: ParkingPlace) {
     const alert = await alertController.create({
-        header: `Place ${place.numero}`,
-        inputs: ZONES.map((zone) => ({
+        header: `Type de la place ${place.numero}`,
+        inputs: nomsZones.value.map((zone) => ({
             type: 'radio' as const,
             label: `${zone} — ${formatTarif(zones.value[zone].tarif_horaire)} / h`,
             value: zone,

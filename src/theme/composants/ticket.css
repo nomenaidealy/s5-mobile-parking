@@ -1,0 +1,41 @@
+/* Ticket d'entrée (QR Code + code court) */
+
+.ticket {
+    padding: 20px;
+    border: 2px dashed #dde1ec;
+    border-radius: 24px;
+    background: #ffffff;
+    text-align: center;
+    color: #26314f;
+    box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06);
+}
+.titre {
+    margin-top: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #7a8199;
+}
+.qr {
+    width: 220px;
+    max-width: 100%;
+    background: white;
+    border-radius: 14px;
+}
+.code {
+    display: inline-block;
+    margin: 10px 0;
+    padding: 6px 14px;
+    border-radius: 12px;
+    background: #26314f;
+    color: #b8f23c;
+    font-family: "Courier New", monospace;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+.petit {
+    font-size: 0.8rem;
+    color: #7a8199;
+}

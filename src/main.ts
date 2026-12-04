@@ -36,8 +36,7 @@ import { defineCustomElements } from "@ionic/pwa-elements/loader";
 import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
-import './theme/variables.css';
-import './theme/global.css';
+import './theme/index.css';
 
 defineCustomElements(window);
 

@@ -336,5 +336,5 @@ const etapeKyc = computed(() => {
 
 </script>
 
-<!-- Le CSS de cette page est dans src/theme/profil.css -->
-<style scoped src="@/theme/profil.css"></style>
+<!-- Le CSS de cette page est dans src/theme/client/profil.css -->
+<style scoped src="@/theme/client/profil.css"></style>

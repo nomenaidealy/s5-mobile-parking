@@ -1,0 +1,6 @@
+/* Fond de toutes les pages (classe .fond sur ion-content) */
+
+.fond {
+    --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
+        linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
+}

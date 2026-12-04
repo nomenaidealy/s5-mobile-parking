@@ -259,5 +259,5 @@ async function motDePasseOublie() {
 }
 </script>
 
-<!-- Le CSS de cette page est dans src/theme/login.css -->
-<style scoped src="../theme/login.css"></style>
+<!-- Le CSS de cette page est dans src/theme/client/login.css -->
+<style scoped src="@/theme/client/login.css"></style>

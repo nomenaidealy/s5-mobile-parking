@@ -1,20 +1,7 @@
-/* src/theme/reservations.css — page "Mes réservations" (MyReservationsPage.vue)
+/* src/theme/client/reservations.css — page "Mes réservations" (MyReservationsPage.vue)
    - Téléphone : une colonne
    - Tablette (700 px et plus) : 2 cartes par ligne
    - Ordinateur (1100 px et plus) : 3 cartes par ligne */
-
-/* ---------- Couleurs ---------- */
-.fond {
-  --mp-navy: #26314f;
-  --mp-navy-soft: #4a5579;
-  --mp-lime: #b8f23c;
-  --mp-lime-dark: #5f8f0a;
-  --mp-muted: #7a8199;
-  --mp-border: #dde1ec;
-
-  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
-    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
-}
 
 /* ======================================================================
    TÉLÉPHONE (par défaut)
@@ -60,12 +47,14 @@
 /* ---------- Chiffres (3 petites cartes) ---------- */
 .chiffres {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
 
 .chiffre {
+  display: flex;
+  flex-direction: column;
   padding: 14px 12px;
   border-radius: 20px;
   background: #ffffff;
@@ -94,17 +83,23 @@
   color: var(--mp-lime);
 }
 
+/* Même hauteur dans les trois cartes : chiffres et montant alignés en bas */
 .chiffre-valeur {
+  display: flex;
+  align-items: flex-end;
+  height: 26px;
   margin: 0;
   font-size: 26px;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--mp-navy);
 }
 
 .chiffre-petit {
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1;
 }
 
 .chiffre-fonce .chiffre-valeur {
@@ -124,7 +119,7 @@
 /* ---------- Onglets en pilule ---------- */
 .onglets {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
@@ -332,7 +327,7 @@
 /* ---------- Liste ---------- */
 .grille {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -518,6 +513,7 @@
 }
 
 .vide {
+  color: var(--ion-color-medium);
   text-align: center;
   margin-top: 8px;
   padding: 32px 20px;
@@ -569,7 +565,7 @@
    ====================================================================== */
 @media (min-width: 700px) {
   .grille {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .onglets {
@@ -577,10 +573,15 @@
   }
 
   .chiffres {
-    max-width: 560px;
+    gap: 14px;
+  }
+
+  .chiffre {
+    padding: 18px 16px;
   }
 
   .chiffre-valeur {
+    height: 30px;
     font-size: 30px;
   }
 
@@ -599,6 +600,23 @@
    ORDINATEUR (1100 px et plus)
    ====================================================================== */
 @media (min-width: 1100px) {
+  .chiffre {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 18px 20px;
+  }
+
+  .chiffre-icone {
+    grid-row: span 2;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 14px;
+    font-size: 22px;
+  }
+
   .conteneur {
     padding: 40px;
   }
@@ -612,7 +630,11 @@
   }
 
   .grille {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
+}
+
+.vide ion-icon {
+  font-size: 48px;
 }

@@ -365,5 +365,5 @@ onUnmounted(() => {
 });
 </script>
 
-<!-- Le CSS de cette page est dans src/theme/reservation-detail.css -->
-<style scoped src="@/theme/reservation-detail.css"></style>
+<!-- Le CSS de cette page est dans src/theme/client/reservation-detail.css -->
+<style scoped src="@/theme/client/reservation-detail.css"></style>

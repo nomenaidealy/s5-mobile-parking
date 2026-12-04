@@ -92,6 +92,7 @@ import { carOutline, locationOutline } from "ionicons/icons";
 import { usePlaces } from "@/composables/usePlaces";
 import PlaceCard from "@/components/PlaceCard.vue";
 import type { ParkingPlace, PlaceZone } from "@/types/parking";
+import { trierZones } from "@/config/reglesParking";
 
 const router = useRouter();
 
@@ -99,8 +100,12 @@ const router = useRouter();
 const { places, loading, erreur, total, freePlacesCount, tauxOccupation } = usePlaces();
 
 // b) Filtres
+// Les types de place sont créés par l'admin : on propose ceux qui existent dans le parking
 type Filtre = "Toutes" | PlaceZone;
-const filtres: Filtre[] = ["Toutes", "Sous-sol", "Extérieur", "VIP", "Électrique"];
+const filtres = computed<Filtre[]>(() => {
+  const zones = new Set(places.value.map((p) => p.zone));
+  return ["Toutes", ...trierZones([...zones])];
+});
 const zoneChoisie = ref<Filtre>("Toutes");
 
 // c) Places libres de la zone choisie
@@ -118,5 +123,5 @@ function reserver(place: ParkingPlace) {
 }
 </script>
 
-<!-- Le CSS de cette page est dans src/theme/places.css -->
-<style scoped src="../../theme/places.css"></style>
+<!-- Le CSS de cette page est dans src/theme/client/places.css -->
+<style scoped src="@/theme/client/places.css"></style>

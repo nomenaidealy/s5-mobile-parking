@@ -1,0 +1,13 @@
+/* Badge du statut de la pièce d'identité */
+
+.badge-kyc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.icone {
+  font-size: 14px;
+}

@@ -1,0 +1,133 @@
+/* Espace gestionnaire et admin — réglages propres à certaines pages
+   (.page-xxx est posée sur ion-page à côté de .pro) */
+
+/* ---------- scanner ---------- */
+.pro.page-scanner .scan {
+    text-align: center;
+}
+
+.pro.page-scanner .scan-cadre {
+    width: 120px;
+    height: 120px;
+    margin: 8px auto 0;
+    border: 2px dashed rgba(184, 242, 60, 0.6);
+    border-radius: 24px;
+    display: grid;
+    place-items: center;
+    color: var(--mp-lime);
+    font-size: 64px;
+}
+
+.pro.page-scanner .piece {
+    width: 100%;
+    max-height: 50vh;
+    object-fit: contain;
+    border-radius: 14px;
+}
+
+/* ---------- clients ---------- */
+.pro.page-clients .recherche {
+    --background: #ffffff;
+    --border-radius: 14px;
+    --box-shadow: 0 8px 20px rgba(38, 49, 79, 0.05);
+    padding: 0 0 12px;
+}
+
+/* ---------- client ---------- */
+.pro.page-client .bloc-texte {
+    flex: 1;
+}
+
+.pro.page-client .detail span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pro.page-client .piece {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #eef0f7;
+}
+
+/* ---------- sortie ---------- */
+.pro.page-sortie .plaque-claire {
+    padding: 2px 8px;
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    font-family: "Courier New", monospace;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.pro.page-sortie .ticket-zone {
+    margin-top: 12px;
+}
+
+/* ---------- tarifs ---------- */
+.pro.page-tarifs .vedette-actions {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    gap: 6px;
+}
+
+.pro.page-tarifs .btn-icone-clair {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.pro.page-tarifs .btn-icone-clair:disabled,
+.pro.page-tarifs .onglet-ajout:disabled {
+    opacity: 0.5;
+}
+
+.pro.page-tarifs .onglet-ajout {
+    color: var(--mp-navy);
+    border: 1.5px dashed var(--mp-border);
+}
+
+.pro.page-tarifs .unite {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- places ---------- */
+.pro.page-places .btn-icone {
+    width: 36px;
+    height: 36px;
+    background: #eef0f7;
+    font-size: 18px;
+}
+
+.pro.page-places .btn-icone:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* ---------- equipe ---------- */
+.pro.page-equipe .recherche {
+    --background: #ffffff;
+    --border-radius: 14px;
+    --box-shadow: 0 8px 20px rgba(38, 49, 79, 0.05);
+    padding: 0 0 12px;
+}
+
+.pro.page-equipe .choix-role {
+    flex-shrink: 0;
+    max-width: 130px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #26314f;
+}
+
+.pro.page-equipe .ligne-infos .etiquette {
+    margin-top: 6px;
+}

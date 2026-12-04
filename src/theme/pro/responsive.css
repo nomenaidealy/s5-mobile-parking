@@ -1,0 +1,60 @@
+/* Espace gestionnaire et admin — tablette (700 px et plus) et ordinateur (1100 px et plus) */
+
+@media (min-width: 700px) {
+  .pro .conteneur {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .pro .titre {
+    font-size: 36px;
+  }
+
+  .pro .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pro .chiffres {
+    gap: 14px;
+  }
+
+  .pro .chiffre {
+    padding: 18px 16px;
+  }
+
+  .pro .onglets:not(.onglets-defilants) {
+    max-width: 420px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .pro .chiffre {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 18px 20px;
+  }
+
+  .pro .chiffre-icone {
+    grid-row: span 2;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 14px;
+    font-size: 22px;
+  }
+
+  .pro .grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pro .chiffre-valeur {
+    height: 30px;
+    font-size: 30px;
+  }
+
+  .pro .chiffre-petit {
+    font-size: 18px;
+  }
+}

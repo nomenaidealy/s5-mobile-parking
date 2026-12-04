@@ -2,8 +2,8 @@ import { Timestamp } from 'firebase/firestore';
 
 export type UserRole = 'client' | 'gestionnaire' | 'admin';
 export type KycStatut = 'non_soumis' | 'en_attente' | 'valide' | 'refuse';
-export const PLACE_ZONES = ['Sous-sol', 'Extérieur', 'VIP', 'Électrique'] as const;
-export type PlaceZone = (typeof PLACE_ZONES)[number];
+/** Type de place (Sous-sol, VIP, 1er étage...) : créé par l'admin, clé de config/tarification.zones */
+export type PlaceZone = string;
 export type PlaceStatut = 'libre' | 'reservee' | 'occupee';
 export type ReservationStatut = 'reservee' | 'en_cours' | 'terminee' | 'annulee' | 'expiree';
 export type ModePaiement = 'especes' | 'mobile_money' | 'carte';

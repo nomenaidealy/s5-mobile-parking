@@ -1,0 +1,179 @@
+/* Espace gestionnaire et admin — Listes de cartes et étiquettes
+   Toutes les règles commencent par .pro (classe posée sur ion-page). */
+
+/* ---------- Liste de cartes ---------- */
+.pro .grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pro .ligne {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: none;
+  border-left: 4px solid transparent;
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--mp-navy);
+  text-align: left;
+  font: inherit;
+  box-shadow: 0 10px 24px rgba(38, 49, 79, 0.06), 0 1px 3px rgba(38, 49, 79, 0.04);
+}
+
+.pro .ligne-cliquable {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.pro .ligne-cliquable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(38, 49, 79, 0.1);
+}
+
+.pro .bord-lime { border-left-color: var(--mp-lime); }
+
+.pro .bord-navy { border-left-color: var(--mp-navy); }
+
+.pro .bord-gris { border-left-color: #c3c8d6; }
+
+.pro .bord-alerte { border-left-color: #f0b43c; }
+
+.pro .bord-rouge { border-left-color: #eb445a; }
+
+/* Carré à gauche : numéro de place, initiales... */
+.pro .ligne-carre {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.pro .ligne-carre ion-icon {
+  font-size: 24px;
+}
+
+.pro .carre-fonce {
+  background: var(--mp-navy);
+  color: var(--mp-lime);
+}
+
+.pro .carre-lime {
+  background: var(--mp-lime-soft);
+}
+
+.pro .carre-alerte {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+.pro .ligne-infos {
+  flex: 1;
+  min-width: 0;
+}
+
+.pro .ligne-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pro .ligne-titre {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--mp-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pro .ligne-sous {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--mp-muted);
+}
+
+.pro .ligne-sous span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pro .ligne-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pro .ligne-montant {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mp-navy);
+}
+
+.pro .ligne-fleche {
+  flex-shrink: 0;
+  color: #c3c8d6;
+  font-size: 18px;
+}
+
+.pro .ligne-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.pro .plaque {
+  padding: 3px 8px;
+  border: 1.5px solid var(--mp-navy);
+  border-radius: 6px;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--mp-navy);
+}
+
+/* ---------- Étiquettes ---------- */
+.pro .etiquette {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #eef0f7;
+  color: var(--mp-navy-soft);
+}
+
+.pro .etiquette-ok { background: #eaf7ee; color: #1e7a3c; }
+
+.pro .etiquette-alerte { background: #fff4dc; color: #8a5a00; }
+
+.pro .etiquette-erreur { background: #fdecec; color: #b42318; }
+
+.pro .etiquette-lime { background: var(--mp-lime-soft); color: var(--mp-lime-dark); }
+
+.pro .etiquette-navy { background: var(--mp-navy); color: var(--mp-lime); }

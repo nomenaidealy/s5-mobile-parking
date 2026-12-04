@@ -50,16 +50,25 @@ const tarifTexte = computed(() =>
     : `${props.place.tarif_horaire.toLocaleString("fr-FR")} Ar / h`
 );
 
-// Une icône et une couleur par zone
+// Une icône et une couleur selon le type de place (créé librement par l'admin)
+function famille(zone: string): string {
+  const nom = zone.toLowerCase();
+  if (nom.includes("sous-sol") || nom.includes("étage") || nom.includes("etage") || nom.includes("niveau")) return "niveau";
+  if (nom.includes("ext")) return "exterieur";
+  if (nom.includes("vip")) return "vip";
+  if (nom.includes("élec") || nom.includes("elec")) return "electrique";
+  return "";
+}
+
 const iconeZone = computed(() => {
-  switch (props.place.zone) {
-    case "Sous-sol":
+  switch (famille(props.place.zone)) {
+    case "niveau":
       return layersOutline;
-    case "Extérieur":
+    case "exterieur":
       return sunnyOutline;
-    case "VIP":
+    case "vip":
       return starOutline;
-    case "Électrique":
+    case "electrique":
       return flashOutline;
     default:
       return carOutline;
@@ -67,14 +76,14 @@ const iconeZone = computed(() => {
 });
 
 const classeZone = computed(() => {
-  switch (props.place.zone) {
-    case "Sous-sol":
+  switch (famille(props.place.zone)) {
+    case "niveau":
       return "zone-soussol";
-    case "Extérieur":
+    case "exterieur":
       return "zone-exterieur";
-    case "VIP":
+    case "vip":
       return "zone-vip";
-    case "Électrique":
+    case "electrique":
       return "zone-electrique";
     default:
       return "";
@@ -82,5 +91,5 @@ const classeZone = computed(() => {
 });
 </script>
 
-<!-- Le CSS de ce composant est dans src/theme/placecard.css -->
-<style scoped src="../theme/placecard.css"></style>
+<!-- Le CSS de ce composant est dans src/theme/composants/placecard.css -->
+<style scoped src="@/theme/composants/placecard.css"></style>

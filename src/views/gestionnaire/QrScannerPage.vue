@@ -1,71 +1,88 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
-                <ion-title>Scanner</ion-title>
-                <ion-buttons slot="end">
-                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
-                        <ion-icon slot="icon-only" :icon="logOutOutline" />
-                    </ion-button>
-                </ion-buttons>
-            </ion-toolbar>
-        </ion-header>
+    <ion-page class="pro page-scanner">
+        <ion-content :fullscreen="true" class="fond">
+            <div class="conteneur">
+                <header class="entete">
+                    <div class="entete-haut">
+                        <span class="pastille">
+                            <ion-icon :icon="qrCodeOutline" />
+                            Entrées et sorties
+                        </span>
+                        <button class="btn-icone" aria-label="Se déconnecter" @click="seDeconnecter">
+                            <ion-icon :icon="logOutOutline" />
+                        </button>
+                    </div>
+                    <h1 class="titre">Scanner</h1>
+                    <p class="aide">QR Code du client ou ticket : entrée comme sortie.</p>
+                </header>
 
-        <ion-content class="ion-padding">
-            <div class="carte centre">
-                <ion-icon :icon="qrCodeOutline" class="icone-qr" />
-                <p class="aide">QR client ou ticket : entrée ou sortie.</p>
-                <ion-button expand="block" :disabled="processing" @click="startNativeScan">
-                    <ion-icon :icon="cameraOutline" slot="start" />
-                    Scanner
-                </ion-button>
+                <div class="vedette scan">
+                    <div class="scan-cadre"><ion-icon :icon="qrCodeOutline" /></div>
+                    <p class="vedette-texte">Placez le QR Code devant la caméra.</p>
+                    <ion-button expand="block" class="btn-lime" :disabled="processing" @click="startNativeScan">
+                        <ion-icon :icon="cameraOutline" slot="start" />
+                        Ouvrir la caméra
+                    </ion-button>
+                </div>
+
+                <div class="bloc">
+                    <div class="bloc-entete">
+                        <span class="bloc-icone"><ion-icon :icon="keypadOutline" /></span>
+                        <div>
+                            <p class="bloc-titre">Saisie du code</p>
+                            <p class="bloc-sous-titre">Si la caméra n'est pas disponible.</p>
+                        </div>
+                    </div>
+                    <ion-input v-model="manualToken" label="Code" label-placement="stacked" fill="outline"
+                        placeholder="T-4KX9QZ" class="champ" @keyup.enter="processToken(manualToken)" />
+                    <ion-button expand="block" class="btn-secondaire" :disabled="processing || !manualToken.trim()"
+                        @click="processToken(manualToken)">
+                        <ion-spinner v-if="processing" name="crescent" slot="start" />
+                        <ion-icon v-else :icon="checkmarkDoneOutline" slot="start" />
+                        Valider le code
+                    </ion-button>
+                </div>
+
+                <div v-if="validatedReservation" class="ligne bord-lime">
+                    <span class="ligne-carre carre-fonce">{{ validatedReservation.place_numero }}</span>
+                    <div class="ligne-infos">
+                        <div class="ligne-haut">
+                            <p class="ligne-titre">Entrée validée</p>
+                            <span class="etiquette etiquette-ok"><ion-icon :icon="checkmarkCircleOutline" /></span>
+                        </div>
+                        <p class="ligne-sous">{{ validatedReservation.client_nom }}</p>
+                        <div class="ligne-bas">
+                            <span class="plaque">{{ validatedReservation.plaque_vehicule }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p v-if="errorMessage" class="message message-erreur">
+                    <strong>Refusé.</strong> {{ errorMessage }}
+                </p>
             </div>
 
-            <div class="carte">
-                <ion-input v-model="manualToken" label="Code" label-placement="stacked" fill="outline"
-                    placeholder="T-4KX9QZ" class="champ" @keyup.enter="processToken(manualToken)" />
-                <ion-button expand="block" fill="outline" :disabled="processing || !manualToken.trim()"
-                    @click="processToken(manualToken)">
-                    <ion-spinner v-if="processing" name="crescent" slot="start" />
-                    <ion-icon v-else :icon="checkmarkDoneOutline" slot="start" />
-                    Valider le code
-                </ion-button>
-            </div>
-
-            <div v-if="validatedReservation" class="carte resultat-succes">
-                <ion-text color="success">
-                    <p class="resultat-titre"><ion-icon :icon="checkmarkCircleOutline" /> Entrée validée</p>
-                </ion-text>
-                <p>{{ validatedReservation.plaque_vehicule }} · Place {{ validatedReservation.place_numero }}</p>
-                <p class="aide">{{ validatedReservation.client_nom }}</p>
-            </div>
-
-            <ion-modal :is-open="verification !== null" :backdrop-dismiss="false">
-                <ion-header>
-                    <ion-toolbar color="primary">
-                        <ion-title>Vérifier la pièce</ion-title>
-                    </ion-toolbar>
-                </ion-header>
-                <ion-content v-if="verification" class="ion-padding">
-                    <p class="titre-section">{{ verification.nom }}</p>
-                    <img :src="verification.image" alt="Pièce d'identité envoyée" class="piece" />
-                    <p class="aide">Comparez avec la pièce présentée par le conducteur.</p>
-                    <ion-button expand="block" color="success" :disabled="processing" @click="validerPieceAuGuichet">
-                        <ion-icon :icon="checkmarkCircleOutline" slot="start" />
-                        Pièce conforme
-                    </ion-button>
-                    <ion-button expand="block" color="danger" fill="outline" :disabled="processing" @click="refuserPieceAuGuichet">
-                        Refuser
-                    </ion-button>
+            <ion-modal class="pro page-scanner" :is-open="verification !== null" :backdrop-dismiss="false">
+                <ion-content class="fond">
+                    <div v-if="verification" class="conteneur">
+                        <header class="entete">
+                            <span class="pastille"><ion-icon :icon="idCardOutline" /> Pièce en attente</span>
+                            <h1 class="titre">Vérifier la pièce</h1>
+                            <p class="aide">Comparez avec la pièce présentée par {{ verification.nom }}.</p>
+                        </header>
+                        <div class="bloc">
+                            <img :src="verification.image" alt="Pièce d'identité envoyée" class="piece" />
+                        </div>
+                        <ion-button expand="block" class="btn-principal" :disabled="processing" @click="validerPieceAuGuichet">
+                            <ion-icon :icon="checkmarkCircleOutline" slot="start" />
+                            Pièce conforme
+                        </ion-button>
+                        <ion-button expand="block" class="btn-danger" :disabled="processing" @click="refuserPieceAuGuichet">
+                            Refuser
+                        </ion-button>
+                    </div>
                 </ion-content>
             </ion-modal>
-
-            <div v-if="errorMessage" class="carte resultat-erreur">
-                <ion-text color="danger">
-                    <p class="resultat-titre"><ion-icon :icon="alertCircleOutline" /> Refusé</p>
-                </ion-text>
-                <p>{{ errorMessage }}</p>
-            </div>
         </ion-content>
     </ion-page>
 </template>
@@ -73,10 +90,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent, IonInput, IonButton, IonIcon, IonSpinner, IonText,
-  IonModal, alertController, toastController
+  IonPage, IonContent, IonInput, IonButton, IonIcon, IonSpinner, IonModal, alertController, toastController
 } from '@ionic/vue';
-import { qrCodeOutline, cameraOutline, checkmarkDoneOutline, checkmarkCircleOutline, alertCircleOutline, logOutOutline } from 'ionicons/icons';
+import {
+  qrCodeOutline, cameraOutline, checkmarkDoneOutline, checkmarkCircleOutline, logOutOutline, keypadOutline, idCardOutline
+} from 'ionicons/icons';
 import { deconnecterUtilisateur } from '@/services/authService';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
@@ -299,17 +317,3 @@ async function startNativeScan() {
   }
 }
 </script>
-
-<style scoped>
-.piece {
-    width: 100%;
-    max-height: 50vh;
-    object-fit: contain;
-    border-radius: 8px;
-    margin-bottom: 8px;
-}
-.icone-qr {
-    font-size: 56px;
-    color: var(--ion-color-primary);
-}
-</style>

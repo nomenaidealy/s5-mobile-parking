@@ -1,19 +1,6 @@
-/* src/theme/profil.css — page Profil (ClientProfilePage.vue)
+/* src/theme/client/profil.css — page Profil (ClientProfilePage.vue)
    - Téléphone : une colonne (carte identité, infos, pièce, déconnexion)
    - Ordinateur (900 px et plus) : carte identité à gauche, formulaires à droite */
-
-/* ---------- Couleurs ---------- */
-.fond {
-  --mp-navy: #26314f;
-  --mp-navy-soft: #4a5579;
-  --mp-lime: #b8f23c;
-  --mp-lime-soft: #f1fcd9;
-  --mp-muted: #7a8199;
-  --mp-border: #dde1ec;
-
-  --background: radial-gradient(circle at 20% 0%, #ffffff 0%, transparent 45%),
-    linear-gradient(180deg, #eef0f7 0%, #e1e5f0 100%);
-}
 
 /* ======================================================================
    TÉLÉPHONE (par défaut)
@@ -60,7 +47,7 @@
 
 .grille {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -437,7 +424,7 @@
   }
 
   .grille {
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 340px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
   }

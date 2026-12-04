@@ -1,8 +1,8 @@
 import { auth, db } from "@/firebase/config";
-import { PLACE_ZONES, type ModePaiement, type ParkingPlace, type PlaceZone, type Intervenant, type KycDocument, type Reservation, type UserProfile } from "@/types/parking";
+import { type ModePaiement, type ParkingPlace, type Intervenant, type KycDocument, type Reservation, type UserProfile } from "@/types/parking";
 import { formatDateTime } from "@/utils/format";
 import { calculerTarif, reglesAvecTarif, reglesDeSession, reglesDeZone, type DetailTarif } from "@/utils/tarification";
-import { lireTarification, tarifDeZone } from "@/services/tarificationService";
+import { lireTarification } from "@/services/tarificationService";
 import { debutFenetreEntree, finFenetreEntree } from "@/config/reglesParking";
 import { arrayRemove, collection, doc, getDoc, getDocs, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
 

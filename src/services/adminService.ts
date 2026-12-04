@@ -1,6 +1,6 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
-import { PLACE_ZONES, type ParkingPlace, type PlaceZone, type UserRole } from '@/types/parking';
+import type { ParkingPlace, UserRole } from '@/types/parking';
 import { tarifDeZone } from '@/services/tarificationService';
 
 export const LIBELLES_ROLE: Record<UserRole, string> = {
@@ -20,13 +20,13 @@ export async function changerRole(uid: string, role: UserRole): Promise<void> {
 
 export type ParkingPlaceFormData = Pick<ParkingPlace, 'numero' | 'zone'>;
 
-/** Le tarif horaire d'une place est celui de sa zone, fixé par l'admin. */
+/** Le tarif horaire d'une place est celui de son type, fixé par l'admin (tarifDeZone refuse un type inconnu). */
 export async function addParkingPlace(data: ParkingPlaceFormData): Promise<void> {
     const cleanNumero = data.numero.trim().toUpperCase();
     if (!cleanNumero) {
         throw new Error('Le numéro de place est obligatoire.');
     }
-    const zone = verifierZone(data.zone);
+    const zone = data.zone;
 
     const existing = await getDocs(
         query(collection(db, 'places'), where('numero', '==', cleanNumero))
@@ -46,17 +46,8 @@ export async function addParkingPlace(data: ParkingPlaceFormData): Promise<void>
     await addDoc(collection(db, 'places'), newPlaceDoc);
 }
 
-function verifierZone(zone: string): PlaceZone {
-    for (const z of PLACE_ZONES) {
-        if (z === zone) {
-            return z;
-        }
-    }
-    throw new Error(`Zone inconnue. Zones possibles : ${PLACE_ZONES.join(', ')}.`);
-}
-
 export async function changerZonePlace(placeId: string, nouvelleZone: string): Promise<void> {
-    const zone = verifierZone(nouvelleZone);
+    const zone = nouvelleZone;
     await updateDoc(doc(db, 'places', placeId), {
         zone,
         tarif_horaire: await tarifDeZone(zone)

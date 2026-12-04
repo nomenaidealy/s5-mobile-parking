@@ -37,16 +37,4 @@ const parDefaut = { texte: "Inconnu", couleur: "medium", icone: helpCircleOutlin
 const infos = computed(() => (props.statut ? correspondance[props.statut] : undefined) ?? parDefaut);
 </script>
 
-<style scoped>
-.badge-kyc {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-weight: 500;
-}
-.icone {
-  font-size: 14px;
-}
-</style>
+<style scoped src="@/theme/composants/kyc-badge.css"></style>

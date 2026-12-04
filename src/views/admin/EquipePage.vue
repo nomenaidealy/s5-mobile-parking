@@ -1,34 +1,62 @@
 <template>
-    <ion-page>
-        <ion-header>
-            <ion-toolbar color="primary">
-                <ion-title>Équipe</ion-title>
-                <ion-buttons slot="end">
-                    <ion-button @click="seDeconnecter" aria-label="Se déconnecter">
-                        <ion-icon slot="icon-only" :icon="logOutOutline" />
-                    </ion-button>
-                </ion-buttons>
-            </ion-toolbar>
-        </ion-header>
+    <ion-page class="pro page-equipe">
+        <ion-content :fullscreen="true" class="fond">
+            <div class="conteneur">
+                <header class="entete">
+                    <div class="entete-haut">
+                        <span class="pastille">
+                            <ion-icon :icon="peopleOutline" />
+                            Administration
+                        </span>
+                        <button class="btn-icone" aria-label="Se déconnecter" @click="seDeconnecter">
+                            <ion-icon :icon="logOutOutline" />
+                        </button>
+                    </div>
+                    <h1 class="titre">Équipe</h1>
+                    <p class="aide">Choisissez le rôle de chaque compte.</p>
+                </header>
 
-        <ion-content class="ion-padding">
-            <ion-searchbar v-model="recherche" placeholder="Nom ou e-mail" />
-            <ion-list lines="full" class="carte">
-                <ion-item v-for="u in utilisateursFiltres" :key="u.uid">
-                    <ion-label>
-                        <h2>{{ u.nom_complet || 'Sans nom' }}</h2>
-                        <p>{{ u.email }}</p>
-                    </ion-label>
-                    <ion-select :key="u.uid + '-' + versionRoles" slot="end" :value="u.role" interface="popover"
-                        :disabled="u.uid === user?.uid" aria-label="Rôle"
-                        @ionChange="demanderChangementRole(u, $event.detail.value)">
-                        <ion-select-option value="client">{{ LIBELLES_ROLE.client }}</ion-select-option>
-                        <ion-select-option value="gestionnaire">{{ LIBELLES_ROLE.gestionnaire }}</ion-select-option>
-                        <ion-select-option value="admin">{{ LIBELLES_ROLE.admin }}</ion-select-option>
-                    </ion-select>
-                </ion-item>
-            </ion-list>
-            <p class="aide">Votre propre rôle n'est pas modifiable.</p>
+                <section class="chiffres">
+                    <div class="chiffre chiffre-fonce">
+                        <span class="chiffre-icone"><ion-icon :icon="shieldCheckmarkOutline" /></span>
+                        <p class="chiffre-valeur">{{ compter('admin') }}</p>
+                        <p class="chiffre-libelle">admins</p>
+                    </div>
+                    <div class="chiffre">
+                        <span class="chiffre-icone"><ion-icon :icon="briefcaseOutline" /></span>
+                        <p class="chiffre-valeur">{{ compter('gestionnaire') }}</p>
+                        <p class="chiffre-libelle">gestionnaires</p>
+                    </div>
+                    <div class="chiffre">
+                        <span class="chiffre-icone"><ion-icon :icon="personOutline" /></span>
+                        <p class="chiffre-valeur">{{ compter('client') }}</p>
+                        <p class="chiffre-libelle">clients</p>
+                    </div>
+                </section>
+
+                <ion-searchbar v-model="recherche" placeholder="Nom ou e-mail" class="recherche" />
+
+                <div class="grille">
+                    <div v-for="u in utilisateursFiltres" :key="u.uid"
+                        :class="['ligne', u.role === 'admin' ? 'bord-navy' : u.role === 'gestionnaire' ? 'bord-lime' : 'bord-gris']">
+                        <span :class="['ligne-carre', u.role === 'admin' ? 'carre-fonce' : u.role === 'gestionnaire' ? 'carre-lime' : '']">
+                            {{ initiales(u.nom_complet || u.email) }}
+                        </span>
+                        <div class="ligne-infos">
+                            <p class="ligne-titre">{{ u.nom_complet || 'Sans nom' }}</p>
+                            <p class="ligne-sous">{{ u.email }}</p>
+                            <span v-if="u.uid === user?.uid" class="etiquette">Vous</span>
+                        </div>
+                        <ion-select :key="u.uid + '-' + versionRoles" :value="u.role" interface="popover" class="choix-role"
+                            :disabled="u.uid === user?.uid" aria-label="Rôle"
+                            @ionChange="demanderChangementRole(u, $event.detail.value)">
+                            <ion-select-option value="client">{{ LIBELLES_ROLE.client }}</ion-select-option>
+                            <ion-select-option value="gestionnaire">{{ LIBELLES_ROLE.gestionnaire }}</ion-select-option>
+                            <ion-select-option value="admin">{{ LIBELLES_ROLE.admin }}</ion-select-option>
+                        </ion-select>
+                    </div>
+                </div>
+            </div>
         </ion-content>
     </ion-page>
 </template>
@@ -37,10 +65,9 @@
 import { computed, ref, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
-    IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonSearchbar,
-    IonList, IonItem, IonLabel, IonSelect, IonSelectOption, alertController, toastController
+    IonPage, IonIcon, IonContent, IonSearchbar, IonSelect, IonSelectOption, alertController, toastController
 } from '@ionic/vue';
-import { logOutOutline } from 'ionicons/icons';
+import { logOutOutline, peopleOutline, shieldCheckmarkOutline, briefcaseOutline, personOutline } from 'ionicons/icons';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import type { UserProfile, UserRole } from '@/types/parking';
@@ -91,6 +118,17 @@ const utilisateursFiltres = computed(() => {
         u.email?.toLowerCase().includes(term)
     );
 });
+
+function compter(role: UserRole): number {
+    return utilisateurs.value.filter((u) => u.role === role).length;
+}
+
+function initiales(nom: string): string {
+    const mots = (nom || '?').trim().split(' ').filter((m) => m.length > 0);
+    if (mots.length === 0) return '?';
+    if (mots.length === 1) return mots[0].charAt(0).toUpperCase();
+    return (mots[0].charAt(0) + mots[mots.length - 1].charAt(0)).toUpperCase();
+}
 
 async function demanderChangementRole(u: UserProfile, nouveauRole: UserRole) {
     if (nouveauRole === u.role) return;

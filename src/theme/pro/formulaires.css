@@ -1,0 +1,89 @@
+/* Espace gestionnaire et admin — Champs et boutons
+   Toutes les règles commencent par .pro (classe posée sur ion-page). */
+
+/* ---------- Champs ---------- */
+.pro .champ {
+  --border-radius: 14px;
+  --border-color: var(--mp-border);
+  --highlight-color-focused: var(--mp-navy);
+  --placeholder-color: var(--mp-muted);
+  --placeholder-opacity: 1;
+  margin-bottom: 12px;
+  color: var(--mp-navy);
+}
+
+/* ---------- Boutons ---------- */
+.pro .btn-principal {
+  --background: var(--mp-navy);
+  --color: #ffffff;
+  --background-activated: var(--mp-navy-soft);
+  --background-hover: var(--mp-navy-soft);
+  --border-radius: 999px;
+  --box-shadow: 0 10px 20px rgba(38, 49, 79, 0.2);
+  height: 50px;
+  margin-top: 16px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pro .btn-lime {
+  --background: var(--mp-lime);
+  --color: var(--mp-navy);
+  --background-activated: #a6dc33;
+  --background-hover: #a6dc33;
+  --border-radius: 999px;
+  --box-shadow: none;
+  height: 50px;
+  margin-top: 16px;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pro .btn-secondaire {
+  --background: #eef0f7;
+  --background-activated: #e1e5f0;
+  --background-hover: #e1e5f0;
+  --color: var(--mp-navy);
+  --border-radius: 999px;
+  --box-shadow: none;
+  height: 48px;
+  margin-top: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pro .btn-danger {
+  --background: #fdecec;
+  --background-activated: #f9d6d6;
+  --background-hover: #f9d6d6;
+  --color: #b42318;
+  --border-radius: 999px;
+  --box-shadow: none;
+  height: 48px;
+  margin-top: 12px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Bouton rond flottant (ajouter) */
+.pro .btn-flottant {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--mp-navy);
+  color: var(--mp-lime);
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 14px 26px rgba(38, 49, 79, 0.3);
+}

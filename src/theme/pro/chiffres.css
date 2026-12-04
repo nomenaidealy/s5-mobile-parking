@@ -1,0 +1,76 @@
+/* Espace gestionnaire et admin — Chiffres clés (petites cartes en haut de page)
+   Toutes les règles commencent par .pro (classe posée sur ion-page). */
+
+/* ---------- Chiffres (petites cartes) ---------- */
+.pro .chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pro .chiffres-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pro .chiffre {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(38, 49, 79, 0.05);
+}
+
+.pro .chiffre-fonce {
+  background: var(--mp-navy);
+  box-shadow: 0 14px 26px rgba(38, 49, 79, 0.2);
+}
+
+.pro .chiffre-icone {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  background: #eef0f7;
+  color: var(--mp-navy);
+  font-size: 16px;
+}
+
+.pro .chiffre-fonce .chiffre-icone {
+  background: rgba(184, 242, 60, 0.15);
+  color: var(--mp-lime);
+}
+
+.pro .chiffre-valeur {
+  display: flex;
+  align-items: flex-end;
+  height: 26px;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--mp-navy);
+}
+
+.pro .chiffre-petit {
+  font-size: 15px;
+}
+
+.pro .chiffre-fonce .chiffre-valeur {
+  color: var(--mp-lime);
+}
+
+.pro .chiffre-libelle {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--mp-muted);
+}
+
+.pro .chiffre-fonce .chiffre-libelle {
+  color: rgba(255, 255, 255, 0.7);
+}
