@@ -1,4 +1,4 @@
-import type { PlaceZone, ReglesTarif, Reservation } from "@/types/parking";
+import type { KycStatut, PlaceZone, ReglesTarif, Reservation } from "@/types/parking";
 
 export const RESERVATION_MAX_AVANCE_H = 24;
 
@@ -6,7 +6,14 @@ export const ENTREE_AVANCE_MIN = 30;
 
 export const ENTREE_RETARD_MIN = 30;
 
-export const MAX_RESERVATIONS_ACTIVES = 2;
+export const MAX_RESERVATIONS_ACTIVES = 4;
+
+/** Tant que la pièce d'identité n'est pas validée */
+export const MAX_RESERVATIONS_NON_VERIFIE = 1;
+
+export function limiteReservations(kyc: KycStatut | null | undefined): number {
+  return kyc === "valide" ? MAX_RESERVATIONS_ACTIVES : MAX_RESERVATIONS_NON_VERIFIE;
+}
 
 /** Utilisée tant que l'admin n'a pas enregistré de tarification */
 export const TARIFICATION_PAR_DEFAUT: Record<PlaceZone, ReglesTarif> = {

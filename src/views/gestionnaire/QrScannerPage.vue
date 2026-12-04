@@ -40,6 +40,26 @@
                 <p class="aide">{{ validatedReservation.client_nom }}</p>
             </div>
 
+            <ion-modal :is-open="verification !== null" :backdrop-dismiss="false">
+                <ion-header>
+                    <ion-toolbar color="primary">
+                        <ion-title>Vérifier la pièce</ion-title>
+                    </ion-toolbar>
+                </ion-header>
+                <ion-content v-if="verification" class="ion-padding">
+                    <p class="titre-section">{{ verification.nom }}</p>
+                    <img :src="verification.image" alt="Pièce d'identité envoyée" class="piece" />
+                    <p class="aide">Comparez avec la pièce présentée par le conducteur.</p>
+                    <ion-button expand="block" color="success" :disabled="processing" @click="validerPieceAuGuichet">
+                        <ion-icon :icon="checkmarkCircleOutline" slot="start" />
+                        Pièce conforme
+                    </ion-button>
+                    <ion-button expand="block" color="danger" fill="outline" :disabled="processing" @click="refuserPieceAuGuichet">
+                        Refuser
+                    </ion-button>
+                </ion-content>
+            </ion-modal>
+
             <div v-if="errorMessage" class="carte resultat-erreur">
                 <ion-text color="danger">
                     <p class="resultat-titre"><ion-icon :icon="alertCircleOutline" /> Refusé</p>
@@ -54,14 +74,16 @@
 import { ref } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonContent, IonInput, IonButton, IonIcon, IonSpinner, IonText,
-  alertController, toastController
+  IonModal, alertController, toastController
 } from '@ionic/vue';
 import { qrCodeOutline, cameraOutline, checkmarkDoneOutline, checkmarkCircleOutline, alertCircleOutline, logOutOutline } from 'ionicons/icons';
 import { deconnecterUtilisateur } from '@/services/authService';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
 import { useRouter } from 'vue-router';
-import { trouverReservationParQr, validerEntree, verifierReservationPourEntree } from '@/services/serviceGestionnaire';
+import {
+  approveClientKyc, lireClientAvecPiece, rejectClientKyc, trouverReservationParQr, validerEntree, verifierReservationPourEntree
+} from '@/services/serviceGestionnaire';
 import type { Reservation } from '@/types/parking';
 
 const router = useRouter();
@@ -108,20 +130,82 @@ async function processToken(token: string) {
       return;
     }
 
-    // 3. Valider l'entrée (transaction, contrôles refaits)
-    const res = await validerEntree(reservation.id!);
-    validatedReservation.value = res;
-    manualToken.value = '';
+    // 3. Identité : pièce validée, à vérifier au guichet, ou absente
+    if (!reservation.id_client) {
+      errorMessage.value = 'Réservation sans client.';
+      return;
+    }
+    const { client, image } = await lireClientAvecPiece(reservation.id_client);
 
-    const toast = await toastController.create({
-      message: `Entrée validée : ${res.plaque_vehicule} (Place ${res.place_numero})`,
-      duration: 3500,
-      color: 'success'
-    });
-    await toast.present();
+    if (client.kyc_statut === 'en_attente' && image) {
+      verification.value = { reservation: reservation, uid: reservation.id_client, nom: client.nom_complet, image: image };
+      return;
+    }
+    if (client.kyc_statut !== 'valide') {
+      errorMessage.value = client.kyc_statut === 'refuse'
+        ? 'Pièce refusée : proposez une entrée sans réservation.'
+        : 'Aucune pièce envoyée : proposez une entrée sans réservation.';
+      return;
+    }
+
+    await terminerEntree(reservation.id!);
   } catch (err: any) {
     errorMessage.value = err.message || 'Erreur lors de la validation du QR Code.';
   } finally {
+    processing.value = false;
+  }
+}
+
+async function terminerEntree(reservationId: string) {
+  const res = await validerEntree(reservationId);
+  validatedReservation.value = res;
+  manualToken.value = '';
+
+  const toast = await toastController.create({
+    message: `Entrée validée : ${res.plaque_vehicule} (Place ${res.place_numero})`,
+    duration: 3500,
+    color: 'success'
+  });
+  await toast.present();
+}
+
+// Pièce « en attente » : le gestionnaire la compare à la pièce physique
+interface VerificationPiece {
+  reservation: Reservation;
+  uid: string;
+  nom: string;
+  image: string;
+}
+
+const verification = ref<VerificationPiece | null>(null);
+
+async function validerPieceAuGuichet() {
+  if (!verification.value) return;
+  const enCours = verification.value;
+  processing.value = true;
+  try {
+    await approveClientKyc(enCours.uid);
+    verification.value = null;
+    await terminerEntree(enCours.reservation.id!);
+  } catch (err: any) {
+    verification.value = null;
+    errorMessage.value = err.message || "Erreur lors de la validation de l'entrée.";
+  } finally {
+    processing.value = false;
+  }
+}
+
+async function refuserPieceAuGuichet() {
+  if (!verification.value) return;
+  const enCours = verification.value;
+  processing.value = true;
+  try {
+    await rejectClientKyc(enCours.uid, 'Pièce non conforme au guichet');
+    errorMessage.value = 'Pièce refusée : entrée refusée.';
+  } catch (err: any) {
+    errorMessage.value = err.message || 'Erreur lors du refus.';
+  } finally {
+    verification.value = null;
     processing.value = false;
   }
 }
@@ -217,6 +301,13 @@ async function startNativeScan() {
 </script>
 
 <style scoped>
+.piece {
+    width: 100%;
+    max-height: 50vh;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
 .icone-qr {
     font-size: 56px;
     color: var(--ion-color-primary);

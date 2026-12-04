@@ -85,7 +85,8 @@
           </div>
 
           <ion-text color="warning" v-if="limiteAtteinte">
-            <p>Limite de {{ MAX_RESERVATIONS_ACTIVES }} réservations en cours atteinte.</p>
+            <p v-if="profile?.kyc_statut === 'valide'">Limite de {{ limite }} réservations en cours atteinte.</p>
+            <p v-else>1 réservation à la fois tant que votre pièce n'est pas validée.</p>
           </ion-text>
           <ion-text color="danger" v-if="erreur"><p>{{ erreur }}</p></ion-text>
 
@@ -113,7 +114,7 @@ import { choisirEtCompresserImage } from "@/services/imageService";
 import { envoyerPieceIdentite, reserverPlace } from "@/services/clientService";
 import KycStatusBadge from "@/components/KycStatusBadge.vue";
 import type { ParkingPlace } from "@/types/parking";
-import { MAX_RESERVATIONS_ACTIVES, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
+import { limiteReservations, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
 import { estimerPrix, reglesDeZone, resumerRegles } from "@/utils/tarification";
 import { formatTarif } from "@/utils/format";
 import { useTarification } from "@/composables/useTarification";
@@ -205,8 +206,10 @@ const reglesPlace = computed(() => {
 
 const prixEstime = computed(() => (place.value ? estimerPrix(dureeHeures.value, reglesPlace.value) : 0));
 
+const limite = computed(() => limiteReservations(profile.value?.kyc_statut));
+
 const limiteAtteinte = computed(
-  () => (profile.value?.reservations_actives?.length ?? 0) >= MAX_RESERVATIONS_ACTIVES
+  () => (profile.value?.reservations_actives?.length ?? 0) >= limite.value
 );
 
 // ---------- 3. Pièce d'identité ----------
@@ -284,7 +287,7 @@ async function confirmer() {
     if (message === "TARIFICATION_ABSENTE") {
       erreur.value = "Réservations pas encore ouvertes.";
     } else if (message === "LIMITE_RESERVATIONS") {
-      erreur.value = `Vous avez déjà ${MAX_RESERVATIONS_ACTIVES} réservations en cours.`;
+      erreur.value = "Limite de réservations en cours atteinte.";
     } else if (message === "PLACE_DEJA_PRISE") {
       erreur.value = "Place réservée entre-temps.";
     } else if (message === "TROP_EN_AVANCE") {

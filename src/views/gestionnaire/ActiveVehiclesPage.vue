@@ -77,6 +77,7 @@
                             <p>{{ formatDateTime(r.date_debut_prevue) }} · {{ r.duree_prevue_heures }} h</p>
                             <p>
                                 <ion-badge :color="etatArrivee(r).couleur">{{ etatArrivee(r).texte }}</ion-badge>
+                                <ion-badge v-if="etatPiece(r)" :color="etatPiece(r)!.couleur">{{ etatPiece(r)!.texte }}</ion-badge>
                             </p>
                         </ion-label>
                     </ion-item>
@@ -157,7 +158,7 @@ import {
 import { addOutline, calendarOutline, carSportOutline, logOutOutline } from 'ionicons/icons';
 import { collection, doc, getDoc, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '@/firebase/config';
-import type { ParkingPlace, Reservation } from '@/types/parking';
+import type { KycStatut, ParkingPlace, Reservation, UserProfile } from '@/types/parking';
 import { formatDateTime, formatTarif } from '@/utils/format';
 import { calculerTarif, reglesDeSession } from '@/utils/tarification';
 import { useTarification } from '@/composables/useTarification';
@@ -200,6 +201,20 @@ const unsubUpcoming = onSnapshot(
     (error) => console.error('Erreur Firestore réservations à venir : ', error)
 );
 
+// Statut KYC réel de chaque client (la copie dans la réservation n'est pas mise à jour)
+const kycClients = ref<Record<string, KycStatut>>({});
+const unsubClients = onSnapshot(
+    query(collection(db, 'users'), where('role', '==', 'client')),
+    (snap) => {
+        const statuts: Record<string, KycStatut> = {};
+        for (const d of snap.docs) {
+            statuts[d.id] = (d.data() as UserProfile).kyc_statut;
+        }
+        kycClients.value = statuts;
+    },
+    (error) => console.error('Erreur Firestore clients : ', error)
+);
+
 const unsubPlaces = onSnapshot(collection(db, 'places'), (snap) => {
     places.value = (snap.docs.map((d) => ({ id: d.id, ...d.data() })) as ParkingPlace[]).sort((a, b) =>
         a.numero.localeCompare(b.numero, 'fr', { numeric: true })
@@ -210,6 +225,7 @@ onUnmounted(() => {
     clearInterval(timer);
     unsubSessions();
     unsubUpcoming();
+    unsubClients();
     unsubPlaces();
 });
 
@@ -231,6 +247,14 @@ function getEstimatedPrice(session: Reservation): number {
     const regles = reglesDeSession(session, place, zones.value);
     return calculerTarif(session.heure_entree_reelle.toMillis(), nowTick.value, regles, session.duree_prevue_heures)
         .montant_total;
+}
+
+function etatPiece(r: Reservation): { texte: string; couleur: string } | null {
+    if (!r.id_client) return null;
+    const statut = kycClients.value[r.id_client];
+    if (statut === 'en_attente') return { texte: 'Pièce à vérifier', couleur: 'warning' };
+    if (statut === 'non_soumis' || statut === 'refuse') return { texte: 'Sans pièce valide', couleur: 'danger' };
+    return null;
 }
 
 function etatArrivee(r: Reservation): { texte: string; couleur: string } {
