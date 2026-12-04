@@ -22,6 +22,74 @@
           <p class="aide">Elle vient d'être réservée ou n'existe plus.</p>
           <ion-button class="btn-secondaire" @click="router.replace('/client/places')">
             Voir les autres places
+        <form @submit.prevent="confirmer">
+          <ion-input
+            v-model="dateArrivee"
+            type="datetime-local"
+            :min="dateMin"
+            :max="dateMax"
+            label="Arrivée"
+            label-placement="stacked"
+            fill="outline"
+            class="champ"
+          />
+          <ion-input
+            v-model="dateDepart"
+            type="datetime-local"
+            :min="dateArrivee"
+            label="Départ"
+            label-placement="stacked"
+            fill="outline"
+            class="champ"
+          />
+          <ion-input
+            v-model="plaque"
+            label="Plaque"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="1234 TBA"
+            class="champ"
+          />
+
+          <div class="carte centre">
+            <template v-if="dureeHeures > 0">
+              <p class="aide">Estimation · {{ dureeTexte }}</p>
+              <p class="montant">{{ formatTarif(prixEstime) }}</p>
+              <p v-if="place.tarif_horaire > 0" class="aide">{{ resumerRegles(reglesPlace) }}</p>
+            </template>
+            <ion-text v-else color="danger"><p>Le départ doit suivre l'arrivée.</p></ion-text>
+          </div>
+
+          <div class="carte">
+            <div class="ligne">
+              <span>Pièce d'identité</span>
+              <KycStatusBadge :statut="profile?.kyc_statut" />
+            </div>
+            <ion-text color="danger" v-if="profile?.kyc_statut === 'refuse' && profile?.kyc_motif_refus">
+              <p>{{ profile.kyc_motif_refus }}</p>
+            </ion-text>
+            <p v-if="profile?.kyc_statut === 'en_attente'" class="aide">Accès au parking après validation.</p>
+            <ion-button
+              v-if="doitEnvoyerPiece"
+              expand="block"
+              fill="outline"
+              :disabled="envoiPiece"
+              @click="ajouterPiece"
+            >
+              <ion-spinner v-if="envoiPiece" name="crescent" />
+              <span v-else>{{ profile?.kyc_statut === "refuse" ? "Renvoyer ma pièce" : "Ajouter ma pièce" }}</span>
+            </ion-button>
+          </div>
+
+          <ion-text color="warning" v-if="limiteAtteinte">
+            <p v-if="profile?.kyc_statut === 'valide'">Limite de {{ limite }} réservations en cours atteinte.</p>
+            <p v-else>1 réservation à la fois tant que votre pièce n'est pas validée.</p>
+          </ion-text>
+          <ion-text color="danger" v-if="erreur"><p>{{ erreur }}</p></ion-text>
+
+          <ion-button type="submit" expand="block" :disabled="chargement || doitEnvoyerPiece || limiteAtteinte">
+            <ion-spinner v-if="chargement" name="crescent" />
+            <span v-else>Confirmer</span>
           </ion-button>
         </div>
 
@@ -241,7 +309,7 @@ import { choisirEtCompresserImage } from "@/services/imageService";
 import { envoyerPieceIdentite, reserverPlace } from "@/services/clientService";
 import KycStatusBadge from "@/components/KycStatusBadge.vue";
 import type { ParkingPlace } from "@/types/parking";
-import { MAX_RESERVATIONS_ACTIVES, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
+import { limiteReservations, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
 import { estimerPrix, reglesDeZone, resumerRegles } from "@/utils/tarification";
 import { formatTarif } from "@/utils/format";
 import { useTarification } from "@/composables/useTarification";
@@ -344,8 +412,10 @@ const reglesPlace = computed(() => {
 
 const prixEstime = computed(() => (place.value ? estimerPrix(dureeHeures.value, reglesPlace.value) : 0));
 
+const limite = computed(() => limiteReservations(profile.value?.kyc_statut));
+
 const limiteAtteinte = computed(
-  () => (profile.value?.reservations_actives?.length ?? 0) >= MAX_RESERVATIONS_ACTIVES
+  () => (profile.value?.reservations_actives?.length ?? 0) >= limite.value
 );
 
 // ---------- 3. Pièce d'identité ----------
@@ -423,7 +493,7 @@ async function confirmer() {
     if (message === "TARIFICATION_ABSENTE") {
       erreur.value = "Réservations pas encore ouvertes.";
     } else if (message === "LIMITE_RESERVATIONS") {
-      erreur.value = `Vous avez déjà ${MAX_RESERVATIONS_ACTIVES} réservations en cours.`;
+      erreur.value = "Limite de réservations en cours atteinte.";
     } else if (message === "PLACE_DEJA_PRISE") {
       erreur.value = "Place réservée entre-temps.";
     } else if (message === "TROP_EN_AVANCE") {

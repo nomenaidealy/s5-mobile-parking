@@ -72,7 +72,7 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(id);
     }
 
-    // Réservations actives du client (même valeur que MAX_RESERVATIONS_ACTIVES)
+    // Réservations actives du client
     function activesAvant() {
       return resource.data.get('reservations_actives', []);
     }
@@ -85,7 +85,9 @@ service cloud.firestore {
       let ajout = activesApres().removeAll(activesAvant());
       return ajout.size() == 1
         && activesApres().size() == activesAvant().size() + 1
-        && activesApres().size() <= 2
+        // 4 réservations si la pièce est validée, sinon 1 (MAX_RESERVATIONS_ACTIVES / MAX_RESERVATIONS_NON_VERIFIE)
+        && (activesApres().size() <= 1
+            || (resource.data.kyc_statut == 'valide' && activesApres().size() <= 4))
         && getAfter(reservationPath(ajout[0])).data.id_client == request.auth.uid
         && getAfter(reservationPath(ajout[0])).data.statut == 'reservee';
     }

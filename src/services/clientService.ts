@@ -2,7 +2,7 @@
 import { arrayRemove, arrayUnion, collection, doc, runTransaction, Timestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/firebase/config";
 import type { KycDocument, ParkingPlace, Reservation, UserProfile } from "@/types/parking";
-import { estExpiree, MAX_RESERVATIONS_ACTIVES, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
+import { estExpiree, limiteReservations, RESERVATION_MAX_AVANCE_H } from "@/config/reglesParking";
 import { lireTarification } from "@/services/tarificationService";
 import { reglesAvecTarif, reglesDeZone } from "@/utils/tarification";
 
@@ -74,8 +74,9 @@ export async function reserverPlace(
     if (place.statut !== "libre") throw new Error("PLACE_DEJA_PRISE");
 
     const userSnap = await tx.get(userRef);
-    const actives = (userSnap.data() as UserProfile | undefined)?.reservations_actives ?? [];
-    if (actives.length >= MAX_RESERVATIONS_ACTIVES) throw new Error("LIMITE_RESERVATIONS");
+    const client = userSnap.data() as UserProfile | undefined;
+    const actives = client?.reservations_actives ?? [];
+    if (actives.length >= limiteReservations(client?.kyc_statut)) throw new Error("LIMITE_RESERVATIONS");
 
     const tarification = await lireTarification(tx);
     if (!tarification.existe) throw new Error("TARIFICATION_ABSENTE");

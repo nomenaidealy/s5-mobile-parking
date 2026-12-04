@@ -1,10 +1,10 @@
 import { auth, db } from "@/firebase/config";
-import { PLACE_ZONES, type ModePaiement, type ParkingPlace, type PlaceZone, type Intervenant, type Reservation, type UserProfile } from "@/types/parking";
+import { PLACE_ZONES, type ModePaiement, type ParkingPlace, type PlaceZone, type Intervenant, type KycDocument, type Reservation, type UserProfile } from "@/types/parking";
 import { formatDateTime } from "@/utils/format";
 import { calculerTarif, reglesAvecTarif, reglesDeSession, reglesDeZone, type DetailTarif } from "@/utils/tarification";
 import { lireTarification, tarifDeZone } from "@/services/tarificationService";
 import { debutFenetreEntree, finFenetreEntree } from "@/config/reglesParking";
-import { addDoc, arrayRemove, collection, deleteDoc, doc, getDocs, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
+import { arrayRemove, collection, doc, getDoc, getDocs, query, runTransaction, Timestamp, updateDoc, where } from "firebase/firestore";
 
 /** Gestionnaire connecté, enregistré sur chaque action (les règles vérifient que c'est bien lui). */
 function intervenantActuel(): Intervenant {
@@ -26,6 +26,24 @@ export async function approveClientKyc(clientUid: string): Promise<void> {
         kyc_decide_par: intervenantActuel(),
         kyc_decide_le: Timestamp.now()
     })
+}
+
+/** Profil du client et photo de sa pièce, pour la vérifier au guichet. */
+export async function lireClientAvecPiece(uid: string): Promise<{ client: UserProfile; image: string | null }> {
+    const clientSnap = await getDoc(doc(db, 'users', uid));
+    if (!clientSnap.exists()) {
+        throw new Error('Client introuvable');
+    }
+    const client = clientSnap.data() as UserProfile;
+
+    let image: string | null = null;
+    const pieceSnap = await getDoc(doc(db, 'kyc_documents', uid));
+    if (pieceSnap.exists()) {
+        image = (pieceSnap.data() as KycDocument).image_base64;
+    } else if (client.kyc_document_base64) {
+        image = client.kyc_document_base64;
+    }
+    return { client: client, image: image };
 }
 
 export async function rejectClientKyc(clientUid: string, motif: string): Promise<void> {
